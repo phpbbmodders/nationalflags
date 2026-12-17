@@ -98,7 +98,7 @@ class nationalflags
 			path_helper $path_helper,
 			array $flag_constants,
 			flag_images $images,
-			cc_operator $cc_operator = null)
+			?cc_operator $cc_operator = null)
 	{
 		$this->images = $images;
 		$this->config = $config;

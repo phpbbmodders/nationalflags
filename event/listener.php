@@ -104,7 +104,7 @@ class listener implements EventSubscriberInterface
 			string $root_path,
 			string $php_ext,
 			nationalflags $nationalflags,
-			recenttopics $recenttopics = null)
+			?recenttopics $recenttopics = null)
 	{
 		$this->auth = $auth;
 		$this->config = $config;

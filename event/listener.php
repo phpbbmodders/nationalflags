@@ -277,7 +277,7 @@ class listener implements EventSubscriberInterface
 	 */
 	public function user_flag_profile_validate($event)
 	{
-		// stop nubs from being, uhmmm, nubs
+		// Only flags that exist can be chosen
 		$flags = $this->nationalflags->get_flag_cache();
 		$flags_id = [];
 		foreach ($flags as $id => $data)

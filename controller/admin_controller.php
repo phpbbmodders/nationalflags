@@ -286,13 +286,10 @@ class admin_controller
 			ORDER BY f.flag_name ASC";
 		$result = $this->db->sql_query_limit($sql, $this->config['topics_per_page'], $start);
 
-		// for counting of all the flags
-		// used for pagination
-		$result2 = $this->db->sql_query($sql);
-		$row2 = $this->db->sql_fetchrowset($result2);
-		$total_count = (int) sizeof($row2);
-		$this->db->sql_freeresult($result2);
-		unset($row2);
+		// Total number of flags, for pagination
+		$count_result = $this->db->sql_query('SELECT COUNT(flag_id) AS total_count FROM ' . $this->flags_table);
+		$total_count = (int) $this->db->sql_fetchfield('total_count');
+		$this->db->sql_freeresult($count_result);
 
 		while ($row = $this->db->sql_fetchrow($result))
 		{
@@ -458,10 +455,11 @@ class admin_controller
 			'U_BACK'		=> $this->u_action . '&amp;mode=manage',
 			'ERROR_MSG'		=> (sizeof($errors)) ? implode('<br>', $errors) : '',
 
-			'FLAG_NAME'		=> $row['flag_name'],
+			// After a failed submit, show what was entered rather than the saved values
+			'FLAG_NAME'		=> $this->request->is_set_post('submit') ? $flag_row['flag_name'] : $row['flag_name'],
 			'FLAG_IMAGE'	=> $row['flag_image'],
 			'FLAG_ID'		=> $row['flag_id'],
-			'FLAG_DEFAULT'	=> $row['flag_default'],
+			'FLAG_DEFAULT'	=> $this->request->is_set_post('submit') ? $flag_row['flag_default'] : $row['flag_default'],
 			'FOUND_FLAG'	=> (!empty($found_flag)) ? $found_flag : '',
 			'FLAG_LIST'		=> $flag_list,
 
@@ -531,7 +529,7 @@ class admin_controller
 				$message .= $this->language->lang('MSG_FLAG_CONFIRM_DELETE', (int) $row['flag_count']);
 			}
 			confirm_box(false, $message, build_hidden_fields([
-				'id'		=> (int) $flag_id,
+				'flag_id'	=> (int) $flag_id,
 				'mode'		=> 'manage',
 				'action'	=> 'delete'])
 			);
@@ -609,7 +607,7 @@ class admin_controller
 
 		$data = $this->cache->get('_user_flags');
 
-		// because some nubs try and remove all the flags via the db so don't show an error in the ACP
+		// The flags table can be empty (flags removed directly in the database); show no list then
 		if (sizeof($data))
 		{
 			foreach ($data as $key => $row)

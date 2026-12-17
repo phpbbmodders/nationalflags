@@ -1,10 +1,14 @@
 /**
-*
-* @package National Flags
-* @copyright (c) 2020 RMcGirr83
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
-*
-*/
+ *
+ * National Flags extension for the phpBB Forum Software package
+ *
+ * @copyright (c) 2020 RMcGirr83
+ * @copyright (c) 2026, phpBB Modders, https://www.phpbbmodders.com/
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ * Shows the chosen flag next to the flag selector in the UCP, registration and ACP.
+ *
+ */
 
 (function($) { // Avoid conflicts with other libraries
 	'use strict';
@@ -18,11 +22,17 @@
 				var json = $.parseJSON(data);
 				if (json.error)
 				{
-					$('#flag_image').html(''+json.error+'').show();
+					$('#flag_image').text(json.error).show();
 				}
 				else
 				{
-					$('#flag_image').html('<img class="flag_image" src="'+json.flag_image+'" alt="'+json.flag_name+'" title="'+json.flag_name+'" />').show();
+					// Set the values as attributes, not HTML, so a flag name can never become markup
+					$('#flag_image').empty().append($('<img>', {
+						'class': 'flag_image',
+						src: json.flag_image,
+						alt: json.flag_name,
+						title: json.flag_name
+					})).show();
 				}
 			}
 		});

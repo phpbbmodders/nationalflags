@@ -4,12 +4,6 @@
 <a href="{{ U_BACK }}" style="float: {{ S_CONTENT_FLOW_END }};">&laquo; {{ lang('BACK') }}</a>
 
 <h1>{{ lang('TITLE') }}</h1>
-<fieldset>
-	<dl>
-		<dt><label>{{ lang('BUY_ME_A_BEER_SHORT') }}{{ lang('COLON') }}</label><br /><span>{{ lang('BUY_ME_A_BEER_EXPLAIN') }}</span></dt>
-		<dd><a href="{{ lang('BUY_ME_A_BEER_URL') }}" target="_blank" rel="noreferrer noopener"><img src="{{ lang('PAYPAL_IMAGE_URL') }}" border="0" alt="{{ lang('PAYPAL_ALT') }}" style="cursor:pointer;margin-top:15px;"></a></dd>
-	</dl>
-</fieldset>
 {% if !S_ERROR %}
 <div class="warningbox">
 	<p>{% if not S_UPLOAD_FLAG %}{{ lang('ACP_NO_UPLOAD') }}{% else %}{{ lang('FLAG_UPLOAD_NOTICE') }}{% endif %}</p>
@@ -66,12 +60,6 @@
 
 {% elseif S_FLAGS %}
 
-<fieldset>
-	<dl>
-		<dt><label>{{ lang('BUY_ME_A_BEER_SHORT') }}{{ lang('COLON') }}</label><br /><span>{{ lang('BUY_ME_A_BEER_EXPLAIN') }}</span></dt>
-		<dd><a href="{{ lang('BUY_ME_A_BEER_URL') }}" target="_blank" rel="noreferrer noopener"><img src="{{ lang('PAYPAL_IMAGE_URL') }}" border="0" alt="{{ lang('PAYPAL_ALT') }}" style="cursor:pointer;margin-top:15px;"></a></dd>
-	</dl>
-</fieldset>
 <h1>{{ TOTAL_FLAGS }} {{ lang('ACP_FLAGS') }}</h1>
 
 <p>{{ lang('ACP_FLAGS_EXPLAIN') }}</p>

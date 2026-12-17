@@ -334,7 +334,7 @@ class nationalflags
 				{
 					$this->template->assign_block_vars('flag', [
 						'FLAG' 			=> $this->get_user_flag($cached_flags[$i]['flag_id']),
-						'FLAG_USERS'	=> $this->user->lang('FLAG_USERS', (int) $cached_flags[$i]['user_count']),
+						'FLAG_USERS'	=> $this->language->lang('FLAG_USERS', (int) $cached_flags[$i]['user_count']),
 						'U_FLAG'		=> $this->helper->route('phpbbmodders_nationalflags_getflags', ['flag_id' => $this->flag_url_identifier($cached_flags[$i]['flag_id'])]),
 					]);
 
@@ -542,7 +542,7 @@ class nationalflags
 		{
 			if ($value['flag_default'])
 			{
-				$flag_name = $value['flag_name'];
+				$flag_name = $this->flag_name_lang_var($value['flag_name']);
 				$flag_image = $value['flag_image'];
 			}
 		}

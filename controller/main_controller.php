@@ -264,11 +264,13 @@ class main_controller
 		$this->db->sql_freeresult($result);
 
 		// for counting of total flag users
+		$sql = 'SELECT COUNT(user_id) AS total_users
+			FROM ' . USERS_TABLE . '
+			WHERE user_flag = ' . (int) $flag_id . '
+				AND ' . $this->db->sql_in_set('user_type', [USER_NORMAL, USER_FOUNDER]);
 		$result = $this->db->sql_query($sql);
-		$row2 = $this->db->sql_fetchrowset($result);
-		$total_users = (int) sizeof($row2);
+		$total_users = (int) $this->db->sql_fetchfield('total_users');
 		$this->db->sql_freeresult($result);
-		unset($row2);
 
 		foreach ($rows as $userrow)
 		{

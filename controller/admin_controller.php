@@ -415,7 +415,7 @@ class admin_controller
 
 		if ($this->request->is_set_post('submit'))
 		{
-			$errors = $this->check_flag($flag_row['flag_name'], $errors, 'edit_flag', $flag_row['flag_image']);
+			$errors = $this->check_flag($flag_row['flag_name'], $errors, 'edit_flag', $flag_row['flag_image'], (int) $flag_id);
 
 			if (!sizeof($errors) && $this->can_upload_flag())
 			{
@@ -543,14 +543,15 @@ class admin_controller
 	/* check flag
 	*
 	* a function to run flag validation on
-	* @param string	$form_key	The forum key add_flag/edit_flag
-	* @param string	$flag_image	The flag image
 	* @param string	$flag_name	The flag name
 	* @param array	$errors		The possible generated errors
+	* @param string	$form_key	The form key add_flag/edit_flag
+	* @param string	$flag_image	The flag image
+	* @param int	$flag_id	The flag being edited, 0 when adding
 	* @return array
 	* @access private
 	*/
-	private function check_flag($flag_name, $errors, $form_key = '', $flag_image = false)
+	private function check_flag($flag_name, $errors, $form_key = '', $flag_image = false, $flag_id = 0)
 	{
 		if (!check_form_key($form_key))
 		{
@@ -570,12 +571,13 @@ class admin_controller
 			}
 		}
 
-		if ($form_key == 'add_flag')
+		// No two flags may share a name, whether added or renamed
+		if (!empty($flag_name))
 		{
-			//we don't want two flags with the same name...right?
 			$sql = 'SELECT flag_name
 				FROM ' . $this->flags_table . "
-				WHERE flag_name = '" . $this->db->sql_escape($flag_name) . "'";
+				WHERE flag_name = '" . $this->db->sql_escape($flag_name) . "'
+					AND flag_id <> " . (int) $flag_id;
 			$result = $this->db->sql_query($sql);
 
 			if ($this->db->sql_fetchrow($result))

@@ -34,7 +34,7 @@ class m13_update_data extends \phpbb\db\migration\migration
 		{
 			$sql_ary = [
 				[
-					'flag_name'		=> "Cura\xE7ao",
+					'flag_name'		=> 'Curaçao',
 					'flag_image'	=> 'cw.png',
 				],
 			];

@@ -56,3 +56,7 @@ remain tied to the stored flag ID. Board permissions still control access.
 New ACP uploads are stored with unique filenames in `store/rmcgirr83_nationalflags/` and served through phpBB. Include this directory in board backups and preserve it during extension updates. The board’s `store/` directory must be writable to upload images.
 
 Existing images in the extension’s `flags/` directory continue to work. Editing or deleting a flag never deletes these bundled or manually installed images. Managed uploads are removed only when no flag references them. Custom uploaded flags retain numeric member-list URLs.
+
+## TODO
+
+Ideas not yet built, practical and speculative alike: [`docs/TODO.md`](docs/TODO.md).

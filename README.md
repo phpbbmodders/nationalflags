@@ -29,10 +29,10 @@ More, with captions: [all screenshots](docs/images/screenshots/README.md).
 
 ## Installation
 
-1. Download the extension and copy it to `ext/rmcgirr83/nationalflags/`, or clone it there:
+1. Download the extension and copy it to `ext/phpbbmodders/nationalflags/`, or clone it there:
 
    ```
-   git clone https://github.com/phpbbmodders/nationalflags.git ext/rmcgirr83/nationalflags/
+   git clone https://github.com/phpbbmodders/nationalflags.git ext/phpbbmodders/nationalflags/
    ```
 
 2. Enable **National Flags** in **ACP → Customise → Manage extensions**.
@@ -41,9 +41,21 @@ More, with captions: [all screenshots](docs/images/screenshots/README.md).
 ## Updating
 
 1. Disable **National Flags** in **ACP → Customise → Manage extensions**.
-2. Delete the extension's files from `ext/rmcgirr83/nationalflags/`, except the `flags/` directory.
+2. Delete the extension's files from `ext/phpbbmodders/nationalflags/`, except the `flags/` directory.
 3. Upload the new files to the same place.
 4. Enable the extension again.
+
+### Upgrading from `rmcgirr83/nationalflags`
+
+This extension used to be installed as `rmcgirr83/nationalflags`. Your settings, flags and members' chosen flags carry over:
+
+1. Disable the old **National Flags** extension in the ACP. Do **not** delete its data.
+2. Upload this version to `ext/phpbbmodders/nationalflags/` and enable it. The old install's migration history and ACP module move to the new name automatically. Uploaded flags in `store/rmcgirr83_nationalflags/` move to `store/phpbbmodders_nationalflags/`, and any images you added by hand to the old `flags/` folder are copied to the new one.
+3. Delete the `ext/rmcgirr83/nationalflags/` folder and purge the board cache.
+
+The `/flags/...` page addresses stay the same, so existing links keep working.
+
+If you disable the old extension from the command line (`bin/phpbbcli.php`) instead of the ACP, run `bin/phpbbcli.php cache:purge` before enabling the new one; the command-line disable doesn't clear the cache.
 
 ## Country URLs
 
@@ -59,7 +71,7 @@ remain tied to the stored flag ID. Board permissions still control access.
 
 ### Uploaded flag images
 
-New ACP uploads are stored with unique filenames in `store/rmcgirr83_nationalflags/` and served through phpBB. Include this directory in board backups and preserve it during extension updates. The board’s `store/` directory must be writable to upload images.
+New ACP uploads are stored with unique filenames in `store/phpbbmodders_nationalflags/` and served through phpBB. Include this directory in board backups and preserve it during extension updates. The board’s `store/` directory must be writable to upload images.
 
 Existing images in the extension’s `flags/` directory continue to work. Editing or deleting a flag never deletes these bundled or manually installed images. Managed uploads are removed only when no flag references them. Custom uploaded flags retain numeric member-list URLs.
 

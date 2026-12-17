@@ -8,7 +8,7 @@
 *
 */
 
-namespace rmcgirr83\nationalflags\acp;
+namespace phpbbmodders\nationalflags\acp;
 
 class nationalflags_module
 {
@@ -20,11 +20,11 @@ class nationalflags_module
 	{
 		global $phpbb_container, $language, $request, $template;
 
-		$language->add_lang(['acp/nationalflags_acp', 'common'], 'rmcgirr83/nationalflags');
+		$language->add_lang(['acp/nationalflags_acp', 'common'], 'phpbbmodders/nationalflags');
 		$language->add_lang('posting');
 
 		// Get an instance of the admin controller
-		$admin_controller = $phpbb_container->get('rmcgirr83.nationalflags.admin.controller');
+		$admin_controller = $phpbb_container->get('phpbbmodders.nationalflags.admin.controller');
 
 		// Requests
 		$action = $request->variable('action', '');

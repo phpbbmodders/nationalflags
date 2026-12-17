@@ -18,7 +18,7 @@ jobs:
     name: Extension tests
     uses: phpbb-extensions/test-framework/.github/workflows/tests.yml@3.3.x
     with:
-      EXTNAME: rmcgirr83/nationalflags   # Your extension vendor/package name (required)
+      EXTNAME: phpbbmodders/nationalflags   # Your extension vendor/package name (required)
       # EPV runs in the epv job below instead
       EPV: 0
 
@@ -64,7 +64,7 @@ jobs:
   epv:
     uses: phpbbmodders/.github/.github/workflows/epv.yml@v1
     with:
-      EXTNAME: rmcgirr83/nationalflags
+      EXTNAME: phpbbmodders/nationalflags
 
   flag-urls:
     name: Flag regression checks

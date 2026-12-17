@@ -7,14 +7,14 @@
 *
 */
 
-namespace rmcgirr83\nationalflags\migrations;
+namespace phpbbmodders\nationalflags\migrations;
 
 // Preserve the historical non-UTF-8 value as escaped bytes; m15 repairs the stored name.
 class m13_update_data extends \phpbb\db\migration\migration
 {
 	static public function depends_on()
 	{
-		return ['\rmcgirr83\nationalflags\migrations\m12_update_data'];
+		return ['\phpbbmodders\nationalflags\migrations\m12_update_data'];
 	}
 
 	public function update_data()

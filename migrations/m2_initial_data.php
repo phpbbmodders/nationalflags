@@ -7,7 +7,7 @@
 *
 */
 
-namespace rmcgirr83\nationalflags\migrations;
+namespace phpbbmodders\nationalflags\migrations;
 
 class m2_initial_data extends \phpbb\db\migration\migration
 {
@@ -18,7 +18,7 @@ class m2_initial_data extends \phpbb\db\migration\migration
 
 	static public function depends_on()
 	{
-		return ['\rmcgirr83\nationalflags\migrations\m1_initial_schema'];
+		return ['\phpbbmodders\nationalflags\migrations\m1_initial_schema'];
 	}
 
 	public function update_data()
@@ -31,7 +31,7 @@ class m2_initial_data extends \phpbb\db\migration\migration
 			['module.add', ['acp', 'ACP_CAT_DOT_MODS', 'ACP_CAT_FLAGS']],
 			['module.add', [
 				'acp', 'ACP_CAT_FLAGS', [
-					'module_basename'	=> '\rmcgirr83\nationalflags\acp\nationalflags_module',
+					'module_basename'	=> '\phpbbmodders\nationalflags\acp\nationalflags_module',
 					'modes'				=> ['config', 'manage'],
 				],
 			]],

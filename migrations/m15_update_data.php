@@ -7,13 +7,13 @@
 *
 */
 
-namespace rmcgirr83\nationalflags\migrations;
+namespace phpbbmodders\nationalflags\migrations;
 
 class m15_update_data extends \phpbb\db\migration\migration
 {
 	static public function depends_on()
 	{
-		return ['\rmcgirr83\nationalflags\migrations\m14_update_data'];
+		return ['\phpbbmodders\nationalflags\migrations\m14_update_data'];
 	}
 
 	public function update_data()

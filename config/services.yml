@@ -3,8 +3,8 @@ imports:
     - { resource: flag_constants.yml }
 
 services:
-    rmcgirr83.nationalflags.admin.controller:
-        class: rmcgirr83\nationalflags\controller\admin_controller
+    phpbbmodders.nationalflags.admin.controller:
+        class: phpbbmodders\nationalflags\controller\admin_controller
         arguments:
             - '@cache'
             - '@config'
@@ -20,15 +20,15 @@ services:
             - '%core.root_path%'
             - '%core.php_ext%'
             - '%flag_constants%'
-            - '%rmcgirr83.nationalflags.table.nationalflags%'
-            - '@rmcgirr83.nationalflags.nationalflags'
+            - '%phpbbmodders.nationalflags.table.nationalflags%'
+            - '@phpbbmodders.nationalflags.nationalflags'
             - '@files.factory'
             - '@filesystem'
             - '@language'
-            - '@rmcgirr83.nationalflags.images'
+            - '@phpbbmodders.nationalflags.images'
 
-    rmcgirr83.nationalflags.main.controller:
-        class: rmcgirr83\nationalflags\controller\main_controller
+    phpbbmodders.nationalflags.main.controller:
+        class: phpbbmodders\nationalflags\controller\main_controller
         arguments:
             - '@auth'
             - '@config'
@@ -43,12 +43,12 @@ services:
             - '@user'
             - '%core.root_path%'
             - '%core.php_ext%'
-            - '%rmcgirr83.nationalflags.table.nationalflags%'
-            - '@rmcgirr83.nationalflags.nationalflags'
+            - '%phpbbmodders.nationalflags.table.nationalflags%'
+            - '@phpbbmodders.nationalflags.nationalflags'
             - '@files.factory'
 
-    rmcgirr83.nationalflags.listener:
-        class: rmcgirr83\nationalflags\event\listener
+    phpbbmodders.nationalflags.listener:
+        class: phpbbmodders\nationalflags\event\listener
         arguments:
             - '@auth'
             - '@config'
@@ -61,13 +61,13 @@ services:
             - '@ext.manager'
             - '%core.root_path%'
             - '%core.php_ext%'
-            - '@rmcgirr83.nationalflags.nationalflags'
+            - '@phpbbmodders.nationalflags.nationalflags'
             - '@?paybas.recenttopics.functions'
         tags:
             - { name: event.listener }
 
-    rmcgirr83.nationalflags.nationalflags:
-        class: rmcgirr83\nationalflags\core\nationalflags
+    phpbbmodders.nationalflags.nationalflags:
+        class: phpbbmodders\nationalflags\core\nationalflags
         arguments:
             - '@config'
             - '@controller.helper'
@@ -76,15 +76,15 @@ services:
             - '@language'
             - '@template'
             - '@user'
-            - '%rmcgirr83.nationalflags.table.nationalflags%'
+            - '%phpbbmodders.nationalflags.table.nationalflags%'
             - '@ext.manager'
             - '@path_helper'
             - '%flag_constants%'
-            - '@rmcgirr83.nationalflags.images'
+            - '@phpbbmodders.nationalflags.images'
             - '@?phpbb.collapsiblecategories.operator'
 
-    rmcgirr83.nationalflags.images:
-        class: rmcgirr83\nationalflags\core\flag_images
+    phpbbmodders.nationalflags.images:
+        class: phpbbmodders\nationalflags\core\flag_images
         arguments:
             - '%core.root_path%'
             - '@controller.helper'

@@ -7,7 +7,7 @@
 *
 */
 
-namespace rmcgirr83\nationalflags\core;
+namespace phpbbmodders\nationalflags\core;
 
 use phpbb\config\config;
 use phpbb\controller\helper;
@@ -112,7 +112,7 @@ class nationalflags
 		$this->flag_constants = $flag_constants;
 		$this->cc_operator = $cc_operator;
 
-		$this->ext_path = $this->ext_manager->get_extension_path('rmcgirr83/nationalflags', true);
+		$this->ext_path = $this->ext_manager->get_extension_path('phpbbmodders/nationalflags', true);
 		$this->ext_path_web = $this->path_helper->update_web_root_path($this->ext_path);
 	}
 
@@ -333,7 +333,7 @@ class nationalflags
 					$this->template->assign_block_vars('flag', [
 						'FLAG' 			=> $this->get_user_flag($cached_flags[$i]['flag_id']),
 						'FLAG_USERS'	=> $this->user->lang('FLAG_USERS', (int) $cached_flags[$i]['user_count']),
-						'U_FLAG'		=> $this->helper->route('rmcgirr83_nationalflags_getflags', ['flag_id' => $this->flag_url_identifier($cached_flags[$i]['flag_id'])]),
+						'U_FLAG'		=> $this->helper->route('phpbbmodders_nationalflags_getflags', ['flag_id' => $this->flag_url_identifier($cached_flags[$i]['flag_id'])]),
 					]);
 
 					++$count;
@@ -351,7 +351,7 @@ class nationalflags
 					]);
 				}
 				$this->template->assign_vars([
-					'U_FLAGS'		=> $this->helper->route('rmcgirr83_nationalflags_display'),
+					'U_FLAGS'		=> $this->helper->route('phpbbmodders_nationalflags_display'),
 					'S_FLAGS'		=> true
 				]);
 			}
@@ -560,7 +560,7 @@ class nationalflags
 			'FLAG_NAME'			=> $flag_name,
 			'S_FLAG_OPTIONS'	=> $s_flag_options,
 			'S_FLAG_REQUIRED'	=> ($this->config['flags_required']) ? true : false,
-			'AJAX_FLAG_INFO' 	=> $this->helper->route('rmcgirr83_nationalflags_getflag', ['flag_id' => $user_flag]),
+			'AJAX_FLAG_INFO' 	=> $this->helper->route('phpbbmodders_nationalflags_getflag', ['flag_id' => $user_flag]),
 		]);
 	}
 

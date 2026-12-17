@@ -8,7 +8,7 @@
 *
 */
 
-namespace rmcgirr83\nationalflags\event;
+namespace phpbbmodders\nationalflags\event;
 
 /**
 * @ignore
@@ -22,7 +22,7 @@ use phpbb\request\request;
 use phpbb\template\template;
 use phpbb\user;
 use phpbb\extension\manager;
-use rmcgirr83\nationalflags\core\nationalflags;
+use phpbbmodders\nationalflags\core\nationalflags;
 use paybas\recenttopics\core\recenttopics;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
@@ -119,7 +119,7 @@ class listener implements EventSubscriberInterface
 		$this->nationalflags = $nationalflags;
 		$this->recenttopics = $recenttopics;
 
-		$this->ext_path = $this->ext_manager->get_extension_path('rmcgirr83/nationalflags', true);
+		$this->ext_path = $this->ext_manager->get_extension_path('phpbbmodders/nationalflags', true);
 	}
 
 	/**
@@ -174,7 +174,7 @@ class listener implements EventSubscriberInterface
 	 */
 	public function user_setup_after($event)
 	{
-		$this->language->add_lang('common', 'rmcgirr83/nationalflags');
+		$this->language->add_lang('common', 'phpbbmodders/nationalflags');
 		// Need to ensure the flags are cached on page load
 		$this->nationalflags->cache_flags();
 
@@ -349,7 +349,7 @@ class listener implements EventSubscriberInterface
 			if (strrpos($event['row']['session_page'], 'app.' . $this->php_ext . '/flags') === 0)
 			{
 				$event['location'] = $this->language->lang('FLAGS_VIEWONLINE');
-				$event['location_url'] = $this->helper->route('rmcgirr83_nationalflags_display');
+				$event['location_url'] = $this->helper->route('phpbbmodders_nationalflags_display');
 			}
 		}
 	}
@@ -419,7 +419,7 @@ class listener implements EventSubscriberInterface
 		$event['post_row'] = array_merge($event['post_row'], [
 			'USER_FLAG' => $flag,
 			'FLAG_POSITION'	=> $this->config['flag_position'],
-			'U_FLAG'	=> ($flag) ? $this->helper->route('rmcgirr83_nationalflags_getflags', ['flag_id' => $this->nationalflags->flag_url_identifier($flags[$event['user_poster_data']['user_flag']]['flag_id'])]) : '',
+			'U_FLAG'	=> ($flag) ? $this->helper->route('phpbbmodders_nationalflags_getflags', ['flag_id' => $this->nationalflags->flag_url_identifier($flags[$event['user_poster_data']['user_flag']]['flag_id'])]) : '',
 		]);
 	}
 
@@ -441,7 +441,7 @@ class listener implements EventSubscriberInterface
 			$this->template->assign_vars([
 				'USER_FLAG'		=> $flag,
 				'S_FLAGS'		=> true,
-				'U_FLAG'		=> ($flag) ? $this->helper->route('rmcgirr83_nationalflags_getflags', ['flag_id' => $this->nationalflags->flag_url_identifier($flags[$event['member']['user_flag']]['flag_id'])]) : '',
+				'U_FLAG'		=> ($flag) ? $this->helper->route('phpbbmodders_nationalflags_getflags', ['flag_id' => $this->nationalflags->flag_url_identifier($flags[$event['member']['user_flag']]['flag_id'])]) : '',
 				$flag_display_position => true,
 			]);
 		}
@@ -482,7 +482,7 @@ class listener implements EventSubscriberInterface
 
 		$array = array_merge($array, [
 			'USER_FLAG'		=> $flag,
-			'U_FLAG'		=> ($flag) ? $this->helper->route('rmcgirr83_nationalflags_getflags', ['flag_id' => $this->nationalflags->flag_url_identifier($flags[$event['row']['user_flag']]['flag_id'])]) : '',
+			'U_FLAG'		=> ($flag) ? $this->helper->route('phpbbmodders_nationalflags_getflags', ['flag_id' => $this->nationalflags->flag_url_identifier($flags[$event['row']['user_flag']]['flag_id'])]) : '',
 		]);
 
 		$event['tpl_ary'] = $array;
@@ -522,7 +522,7 @@ class listener implements EventSubscriberInterface
 
 			$array = $event['msg_data'];
 			$array['USER_FLAG'] = $flag;
-			$array['U_FLAG'] = ($flag) ? $this->helper->route('rmcgirr83_nationalflags_getflags', ['flag_id' => $this->nationalflags->flag_url_identifier($event['user_info']['user_flag'])]) : '';
+			$array['U_FLAG'] = ($flag) ? $this->helper->route('phpbbmodders_nationalflags_getflags', ['flag_id' => $this->nationalflags->flag_url_identifier($event['user_info']['user_flag'])]) : '';
 			$event['msg_data'] = $array;
 
 			$flag_display_position = $this->nationalflags->flag_display_position();

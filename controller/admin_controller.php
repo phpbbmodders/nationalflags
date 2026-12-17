@@ -8,7 +8,7 @@
 *
 */
 
-namespace rmcgirr83\nationalflags\controller;
+namespace phpbbmodders\nationalflags\controller;
 
 use phpbb\cache\service as cache_service;
 use phpbb\config\config;
@@ -21,7 +21,7 @@ use phpbb\user;
 use phpbb\log\log;
 use phpbb\extension\manager;
 use phpbb\path_helper;
-use rmcgirr83\nationalflags\core\nationalflags;
+use phpbbmodders\nationalflags\core\nationalflags;
 use phpbb\files\factory;
 use phpbb\filesystem\filesystem;
 use phpbb\language\language;
@@ -127,7 +127,7 @@ class admin_controller
 	* @param files_factory				$files_factory		File classes factory
 	* @param filesystem					$filesystem			Filesystem classes filesystem
 	* @param language					$language			Language object
-	* @return \rmcgirr83\nationalflags\controller\admin_controller
+	* @return \phpbbmodders\nationalflags\controller\admin_controller
 	* @access public
 	*/
 	public function __construct(
@@ -150,7 +150,7 @@ class admin_controller
 			factory $files_factory,
 			filesystem $filesystem,
 			language $language,
-			\rmcgirr83\nationalflags\core\flag_images $images)
+			\phpbbmodders\nationalflags\core\flag_images $images)
 	{
 		$this->images = $images;
 		$this->cache = $cache;
@@ -173,7 +173,7 @@ class admin_controller
 		$this->filesystem = $filesystem;
 		$this->language = $language;
 
-		$this->ext_path = $this->ext_manager->get_extension_path('rmcgirr83/nationalflags', true);
+		$this->ext_path = $this->ext_manager->get_extension_path('phpbbmodders/nationalflags', true);
 		$this->ext_path_web = $this->path_helper->update_web_root_path($this->ext_path);
 	}
 
@@ -304,7 +304,7 @@ class admin_controller
 				'FLAG_IMG'		=> $this->images->url($row['flag_image']),
 				'FLAG_ID'		=> $row['flag_id'],
 				'USER_COUNT'	=> $user_count,
-				'U_FLAG'		=> $this->helper->route('rmcgirr83_nationalflags_getflags', ['flag_id' => $this->nationalflags->flag_url_identifier($row['flag_id'])]),
+				'U_FLAG'		=> $this->helper->route('phpbbmodders_nationalflags_getflags', ['flag_id' => $this->nationalflags->flag_url_identifier($row['flag_id'])]),
 				'U_EDIT'		=> $this->u_action . "&amp;flag_id={$row['flag_id']}&amp;action=edit",
 				'U_DELETE'		=> $this->u_action . "&amp;flag_id={$row['flag_id']}&amp;action=delete"
 			]);

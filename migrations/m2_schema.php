@@ -7,7 +7,7 @@
 *
 */
 
-namespace rmcgirr83\nationalflags\migrations;
+namespace phpbbmodders\nationalflags\migrations;
 
 class m2_schema extends \phpbb\db\migration\migration
 {

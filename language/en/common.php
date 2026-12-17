@@ -1,13 +1,13 @@
 <?php
-
 /**
-*
-*
-* @package - National Flags language
-* @copyright (c) 2015 RMcGirr83
-* @license http://opensource.org/licenses/gpl-license.php GNU Public License
-*
-*/
+ *
+ * National Flags extension for the phpBB Forum Software package
+ *
+ * @copyright (c) 2015 RMcGirr83
+ * @copyright (c) 2026, phpBB Modders, https://www.phpbbmodders.com/
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ */
 
 if (!defined('IN_PHPBB'))
 {

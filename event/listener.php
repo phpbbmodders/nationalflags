@@ -1,12 +1,13 @@
 <?php
 /**
-*
-* National Flags extension for the phpBB Forum Software package.
-*
-* @copyright (c) 2015 Rich McGirr (RMcGirr83)
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
-*
-*/
+ *
+ * National Flags extension for the phpBB Forum Software package
+ *
+ * @copyright (c) 2015 Rich McGirr (RMcGirr83)
+ * @copyright (c) 2026, phpBB Modders, https://www.phpbbmodders.com/
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ */
 
 namespace phpbbmodders\nationalflags\event;
 

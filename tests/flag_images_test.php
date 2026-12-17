@@ -1,7 +1,13 @@
 <?php
 /**
+ *
+ * National Flags extension for the phpBB Forum Software package
+ *
+ * @copyright (c) 2026, phpBB Modders, https://www.phpbbmodders.com/
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
  * Image path and deletion regression checks. Run with php tests/flag_images_test.php.
- * @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+ *
  */
 require dirname(__DIR__) . '/core/flag_images.php';
 

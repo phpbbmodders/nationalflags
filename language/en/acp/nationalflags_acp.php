@@ -1,13 +1,13 @@
 <?php
-
 /**
-*
-*
-* @package - National Flags language
-* @copyright (c) RMcGirr83
-* @license http://opensource.org/licenses/gpl-license.php GNU Public License
-*
-*/
+ *
+ * National Flags extension for the phpBB Forum Software package
+ *
+ * @copyright (c) RMcGirr83
+ * @copyright (c) 2026, phpBB Modders, https://www.phpbbmodders.com/
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ */
 
 if (!defined('IN_PHPBB'))
 {
@@ -35,7 +35,7 @@ if (empty($lang) || !is_array($lang))
 
 $lang = array_merge($lang, [
 	'ACP_FLAGS_EXPLAIN'					=> 'Here you can add/edit and delete the different flags.',
-	'ACP_NO_UPLOAD'						=> '<br><strong>If you want to use images you should upload them to ext/phpbbmodders/nationalflags/flags before you add the new Flag.  The flag must have a lower case name, ie uk.gif</strong>',
+	'ACP_NO_UPLOAD'						=> '<br><strong>Flag images cannot be uploaded here: the board’s store directory is not writable, or PHP file uploads are turned off. Copy the image into ext/phpbbmodders/nationalflags/flags first, then enter its file name below, for example uk.gif.</strong>',
 	'ACP_FLAG_USERS'					=> 'Number of Users',
 
 	//Add/Edit Flags
@@ -45,7 +45,7 @@ $lang = array_merge($lang, [
 	'FLAG_NAME'							=> 'Flag Name',
 	'FLAG_NAME_EXPLAIN'					=> 'The name of the flag. The flag title is displayed as it is here.',
 	'FLAG_IMG'							=> 'Image Name',
-	'FLAG_IMG_EXPLAIN'					=> 'The name of the image. Example: uk.gif. New images should be uploaded to ext/phpbbmodders/nationalflags/flags.',
+	'FLAG_IMG_EXPLAIN'					=> 'The file name of an image in ext/phpbbmodders/nationalflags/flags, written exactly as the file is named, for example uk.gif.',
 	'FLAG_IMAGE'						=> 'Flag Image',
 	'FLAG_ADD'							=> 'Add new flag',
 	'FLAG_UPLOAD'						=> 'Upload flag',

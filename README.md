@@ -14,17 +14,13 @@ Lets members choose a national flag, shows it around the board, and lists the mo
 
 ## Screenshots
 
-Index page
+<a href="docs/images/screenshots/nationalflags-index.png"><img src="docs/images/screenshots/nationalflags-index.png" alt="The most chosen flags on the index" width="640" height="48"></a>
 
-![The most chosen flags on the index page](index_page.jpg)
+<a href="docs/images/screenshots/nationalflags-flag-users.png"><img src="docs/images/screenshots/nationalflags-flag-users.png" alt="The members who chose the United States flag" width="640" height="123"></a>
 
-All flags in use
+<a href="docs/images/screenshots/nationalflags-ucp-profile.png"><img src="docs/images/screenshots/nationalflags-ucp-profile.png" alt="Choosing a flag in the UCP" width="640" height="247"></a>
 
-![The list of every flag in use](all_flags_of_users.jpg)
-
-Members of one flag
-
-![The members who chose one flag](users_of_flag.jpg)
+More, with captions: [all screenshots](docs/images/screenshots/README.md).
 
 ## Requirements
 

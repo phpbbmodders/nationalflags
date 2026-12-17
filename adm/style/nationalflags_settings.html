@@ -15,8 +15,8 @@
 			<label><input type="radio" class="radio" name="flags_display_index" value="0" {% if not FLAGS_DISPLAY_INDEX %}checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
 		</dl>
 		<dl>
-			<dt><label>{{ lang('FLAGS_NUM_DISPLAY') }}</label><br>{{ lang('FLAGS_NUM_DISPLAY_EXPLAIN') }}</dt>
-			<dd><input type="number" name="flags_num_display" min="1" max="100" value="{{ FLAGS_NUM_DISPLAY }}" /></dd>
+			<dt><label for="flags_num_display">{{ lang('FLAGS_NUM_DISPLAY') }}</label><br>{{ lang('FLAGS_NUM_DISPLAY_EXPLAIN') }}</dt>
+			<dd><input type="number" id="flags_num_display" name="flags_num_display" min="1" max="100" value="{{ FLAGS_NUM_DISPLAY }}" /></dd>
 		</dl>
 		<dl>
 			<dt><label>{{ lang('FLAGS_REQUIRED') }}{{ lang('COLON') }}</label><br>{{ lang('FLAGS_REQUIRED_EXPLAIN') }}</dt>
@@ -29,8 +29,8 @@
 			<label><input type="radio" class="radio" name="flags_display_msg" value="0" {% if not FLAGS_DISPLAY_MSG %}checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
 		</dl>
 		<dl>
-			<dt><label>{{ lang('FLAGS_VIEWTOPIC_POSITION') }}{{ lang('COLON') }}</label><br>{{ lang('FLAGS_VIEWTOPIC_POSITION_EXPLAIN') }}</dt>
-			<dd><select name="flag_position">{{ FLAG_POSITION }}</select></dd>
+			<dt><label for="flag_position">{{ lang('FLAGS_VIEWTOPIC_POSITION') }}{{ lang('COLON') }}</label><br>{{ lang('FLAGS_VIEWTOPIC_POSITION_EXPLAIN') }}</dt>
+			<dd><select id="flag_position" name="flag_position">{{ FLAG_POSITION }}</select></dd>
 		</dl>
 		<dl>
 			<dt><label>{{ lang('FLAGS_DISPLAY_AVATARS') }}{{ lang('COLON') }}</label><br>{{ lang('FLAGS_DISPLAY_AVATARS_EXPLAIN') }}</dt>

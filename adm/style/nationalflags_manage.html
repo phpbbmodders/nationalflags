@@ -25,19 +25,19 @@
 		{% endif %}
 		{% if S_UPLOAD_FLAG %}
 		<dl>
-			<dt><label>{{ lang('FILENAME') }}{{ lang('COLON') }}</label></dt>
+			<dt><label for="flag_upload">{{ lang('FILENAME') }}{{ lang('COLON') }}</label></dt>
 			<dd>
-				<input type="file" name="flag_upload" class="inputbox autowidth" />
+				<input type="file" id="flag_upload" name="flag_upload" class="inputbox autowidth" />
 			</dd>
 		</dl>
 		{% endif %}
 		<dl>
-			<dt><label>{{ lang('FLAG_NAME') }}{{ lang('COLON') }}</label><br><span>{{ lang('FLAG_NAME_EXPLAIN') }}</span></dt>
-			<dd><input name="flag_name" type="text" value="{{ FLAG_NAME }}" maxlength="255" /></dd>
+			<dt><label for="flag_name">{{ lang('FLAG_NAME') }}{{ lang('COLON') }}</label><br><span>{{ lang('FLAG_NAME_EXPLAIN') }}</span></dt>
+			<dd><input id="flag_name" name="flag_name" type="text" value="{{ FLAG_NAME }}" maxlength="255" /></dd>
 		</dl>
 		{% if S_ADD_FLAG and not S_UPLOAD_FLAG %}<dl>
-			<dt><label>{{ lang('FLAG_IMG') }}{{ lang('COLON') }}</label><br><span>{{ lang('FLAG_IMG_EXPLAIN') }}</span></dt>
-			<dd><input name="flag_image" type="text" value="{{ FLAG_IMAGE }}" maxlength="255" /></dd>
+			<dt><label for="flag_image_name">{{ lang('FLAG_IMG') }}{{ lang('COLON') }}</label><br><span>{{ lang('FLAG_IMG_EXPLAIN') }}</span></dt>
+			<dd><input id="flag_image_name" name="flag_image" type="text" value="{{ FLAG_IMAGE }}" maxlength="255" /></dd>
 		</dl>{% endif %}
 		<dl>
 			<dt><label>{{ lang('FLAG_DEFAULT') }}{{ lang('COLON') }}</label><br><span>{{ lang('FLAG_DEFAULT_EXPLAIN') }}</span></dt>

@@ -1,12 +1,13 @@
 <?php
 /**
-*
-* National Flags extension for the phpBB Forum Software package.
-*
-* @copyright (c) 2015 Rich McGirr (RMcGirr83)
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
-*
-*/
+ *
+ * National Flags extension for the phpBB Forum Software package
+ *
+ * @copyright (c) 2015 Rich McGirr (RMcGirr83)
+ * @copyright (c) 2026, phpBB Modders, https://www.phpbbmodders.com/
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ */
 
 namespace phpbbmodders\nationalflags\controller;
 
@@ -163,7 +164,7 @@ class main_controller
 			FROM ' . $this->flags_table . ' f
 			LEFT JOIN ' . USERS_TABLE . ' u on f.flag_id = u.user_flag AND ' . $this->db->sql_in_set('u.user_type', [USER_NORMAL, USER_FOUNDER]) . '
 		WHERE u.user_flag > 0
-		GROUP BY f.flag_id
+		GROUP BY f.flag_id, f.flag_name, f.flag_image
 		ORDER BY user_count DESC, f.flag_name ASC';
 		$result = $this->db->sql_query($sql);
 
@@ -263,11 +264,13 @@ class main_controller
 		$this->db->sql_freeresult($result);
 
 		// for counting of total flag users
+		$sql = 'SELECT COUNT(user_id) AS total_users
+			FROM ' . USERS_TABLE . '
+			WHERE user_flag = ' . (int) $flag_id . '
+				AND ' . $this->db->sql_in_set('user_type', [USER_NORMAL, USER_FOUNDER]);
 		$result = $this->db->sql_query($sql);
-		$row2 = $this->db->sql_fetchrowset($result);
-		$total_users = (int) sizeof($row2);
+		$total_users = (int) $this->db->sql_fetchfield('total_users');
 		$this->db->sql_freeresult($result);
-		unset($row2);
 
 		foreach ($rows as $userrow)
 		{

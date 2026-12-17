@@ -1,13 +1,13 @@
 <?php
-
 /**
-*
-*
-* @package - National Flags language
-* @copyright (c) 2015 RMcGirr83
-* @license http://opensource.org/licenses/gpl-license.php GNU Public License
-*
-*/
+ *
+ * National Flags extension for the phpBB Forum Software package
+ *
+ * @copyright (c) 2015 RMcGirr83
+ * @copyright (c) 2026, phpBB Modders, https://www.phpbbmodders.com/
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ */
 
 if (!defined('IN_PHPBB'))
 {
@@ -48,7 +48,7 @@ $lang = array_merge($lang, [
 		1 => '%s User',
 		2 => '%s Users',
 	],
-	'MUST_CHOOSE_FLAG'	=> '<span class="error">You must choose a flag</span>',
+	'MUST_CHOOSE_FLAG'	=> 'You must choose a flag',
 	'NO_USER_HAS_FLAG'	=> 'No user has this flag',
 	'FLAG_NOT_EXIST'	=> 'Flag doesn’t exist',
 // uncomment and translate the following line for languages for the flags other than what is in the ACP

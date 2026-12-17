@@ -1,8 +1,13 @@
 <?php
 /**
+ *
+ * National Flags extension for the phpBB Forum Software package
+ *
+ * @copyright (c) 2026, phpBB Modders, https://www.phpbbmodders.com/
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
  * Flag image storage and delivery. Managed uploads live outside the extension.
  *
- * @license http://opensource.org/licenses/gpl-license.php GNU Public License
  */
 namespace phpbbmodders\nationalflags\core;
 

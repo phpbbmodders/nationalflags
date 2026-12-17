@@ -1,11 +1,13 @@
 <?php
 /**
-*
-* @package National Flags
-* @copyright (c) 2015 Rich McGirr(RMcGirr83)
-* @license http://opensource.org/licenses/gpl-license.php GNU Public License
-*
-*/
+ *
+ * National Flags extension for the phpBB Forum Software package
+ *
+ * @copyright (c) 2015 Rich McGirr(RMcGirr83)
+ * @copyright (c) 2026, phpBB Modders, https://www.phpbbmodders.com/
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ */
 
 namespace phpbbmodders\nationalflags\core;
 
@@ -96,7 +98,7 @@ class nationalflags
 			path_helper $path_helper,
 			array $flag_constants,
 			flag_images $images,
-			cc_operator $cc_operator = null)
+			?cc_operator $cc_operator = null)
 	{
 		$this->images = $images;
 		$this->config = $config;
@@ -332,7 +334,7 @@ class nationalflags
 				{
 					$this->template->assign_block_vars('flag', [
 						'FLAG' 			=> $this->get_user_flag($cached_flags[$i]['flag_id']),
-						'FLAG_USERS'	=> $this->user->lang('FLAG_USERS', (int) $cached_flags[$i]['user_count']),
+						'FLAG_USERS'	=> $this->language->lang('FLAG_USERS', (int) $cached_flags[$i]['user_count']),
 						'U_FLAG'		=> $this->helper->route('phpbbmodders_nationalflags_getflags', ['flag_id' => $this->flag_url_identifier($cached_flags[$i]['flag_id'])]),
 					]);
 
@@ -540,7 +542,7 @@ class nationalflags
 		{
 			if ($value['flag_default'])
 			{
-				$flag_name = $value['flag_name'];
+				$flag_name = $this->flag_name_lang_var($value['flag_name']);
 				$flag_image = $value['flag_image'];
 			}
 		}

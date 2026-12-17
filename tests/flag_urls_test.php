@@ -1,8 +1,13 @@
 <?php
 /**
- * @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+ *
+ * National Flags extension for the phpBB Forum Software package
+ *
+ * @copyright (c) 2026, phpBB Modders, https://www.phpbbmodders.com/
+ * @license GNU General Public License, version 2 (GPL-2.0)
  *
  * Regression checks for readable flag identifiers. Run with php tests/flag_urls_test.php.
+ *
  */
 
 require dirname(__DIR__) . '/core/nationalflags.php';

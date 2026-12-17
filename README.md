@@ -1,6 +1,6 @@
 # National Flags
 
-[![Tests](https://github.com/phpbbmodders/nationalflags/actions/workflows/tests.yml/badge.svg)](https://github.com/phpbbmodders/nationalflags/actions/workflows/tests.yml)
+[![Tests](https://github.com/phpbbmodders/nationalflags/actions/workflows/tests.yml/badge.svg)](https://github.com/phpbbmodders/nationalflags/actions/workflows/tests.yml) [![Lint](https://github.com/phpbbmodders/nationalflags/actions/workflows/lint.yml/badge.svg)](https://github.com/phpbbmodders/nationalflags/actions/workflows/lint.yml)
 
 Lets members choose a national flag, shows it around the board, and lists the most chosen flags on the index.
 

@@ -1,12 +1,13 @@
 <?php
 /**
-*
-* National Flags extension for the phpBB Forum Software package.
-*
-* @copyright (c) 2015 Rich McGirr (RMcGirr83)
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
-*
-*/
+ *
+ * National Flags extension for the phpBB Forum Software package
+ *
+ * @copyright (c) 2015 Rich McGirr (RMcGirr83)
+ * @copyright (c) 2026, phpBB Modders, https://www.phpbbmodders.com/
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ */
 
 namespace phpbbmodders\nationalflags\event;
 
@@ -103,7 +104,7 @@ class listener implements EventSubscriberInterface
 			string $root_path,
 			string $php_ext,
 			nationalflags $nationalflags,
-			recenttopics $recenttopics = null)
+			?recenttopics $recenttopics = null)
 	{
 		$this->auth = $auth;
 		$this->config = $config;
@@ -276,7 +277,7 @@ class listener implements EventSubscriberInterface
 	 */
 	public function user_flag_profile_validate($event)
 	{
-		// stop nubs from being, uhmmm, nubs
+		// Only flags that exist can be chosen
 		$flags = $this->nationalflags->get_flag_cache();
 		$flags_id = [];
 		foreach ($flags as $id => $data)

@@ -1,12 +1,13 @@
 <?php
 /**
-*
-* National Flags extension for the phpBB Forum Software package.
-*
-* @copyright (c) 2015 Rich McGirr (RMcGirr83)
-* @license GNU General Public License, version 2 (GPL-2.0)
-*
-*/
+ *
+ * National Flags extension for the phpBB Forum Software package
+ *
+ * @copyright (c) 2015 Rich McGirr (RMcGirr83)
+ * @copyright (c) 2026, phpBB Modders, https://www.phpbbmodders.com/
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ */
 
 namespace phpbbmodders\nationalflags\controller;
 
@@ -278,20 +279,18 @@ class admin_controller
 		$start = $this->request->variable('start', 0);
 		$pagination_url = $this->u_action;
 
-		$sql = 'SELECT f.*, COUNT(u.user_flag) as user_count
+		// SQL Server requires every selected column in the GROUP BY
+		$sql = 'SELECT f.flag_id, f.flag_name, f.flag_image, f.flag_default, COUNT(u.user_flag) as user_count
 			FROM ' . $this->flags_table . ' f
 				LEFT JOIN ' . USERS_TABLE . " u on f.flag_id = u.user_flag AND " . $this->db->sql_in_set('u.user_type', [USER_NORMAL, USER_FOUNDER]) . "
-			GROUP BY f.flag_id
+			GROUP BY f.flag_id, f.flag_name, f.flag_image, f.flag_default
 			ORDER BY f.flag_name ASC";
 		$result = $this->db->sql_query_limit($sql, $this->config['topics_per_page'], $start);
 
-		// for counting of all the flags
-		// used for pagination
-		$result2 = $this->db->sql_query($sql);
-		$row2 = $this->db->sql_fetchrowset($result2);
-		$total_count = (int) sizeof($row2);
-		$this->db->sql_freeresult($result2);
-		unset($row2);
+		// Total number of flags, for pagination
+		$count_result = $this->db->sql_query('SELECT COUNT(flag_id) AS total_count FROM ' . $this->flags_table);
+		$total_count = (int) $this->db->sql_fetchfield('total_count');
+		$this->db->sql_freeresult($count_result);
 
 		while ($row = $this->db->sql_fetchrow($result))
 		{
@@ -416,7 +415,7 @@ class admin_controller
 
 		if ($this->request->is_set_post('submit'))
 		{
-			$errors = $this->check_flag($flag_row['flag_name'], $errors, 'edit_flag', $flag_row['flag_image']);
+			$errors = $this->check_flag($flag_row['flag_name'], $errors, 'edit_flag', $flag_row['flag_image'], (int) $flag_id);
 
 			if (!sizeof($errors) && $this->can_upload_flag())
 			{
@@ -457,10 +456,11 @@ class admin_controller
 			'U_BACK'		=> $this->u_action . '&amp;mode=manage',
 			'ERROR_MSG'		=> (sizeof($errors)) ? implode('<br>', $errors) : '',
 
-			'FLAG_NAME'		=> $row['flag_name'],
+			// After a failed submit, show what was entered rather than the saved values
+			'FLAG_NAME'		=> $this->request->is_set_post('submit') ? $flag_row['flag_name'] : $row['flag_name'],
 			'FLAG_IMAGE'	=> $row['flag_image'],
 			'FLAG_ID'		=> $row['flag_id'],
-			'FLAG_DEFAULT'	=> $row['flag_default'],
+			'FLAG_DEFAULT'	=> $this->request->is_set_post('submit') ? $flag_row['flag_default'] : $row['flag_default'],
 			'FOUND_FLAG'	=> (!empty($found_flag)) ? $found_flag : '',
 			'FLAG_LIST'		=> $flag_list,
 
@@ -530,7 +530,7 @@ class admin_controller
 				$message .= $this->language->lang('MSG_FLAG_CONFIRM_DELETE', (int) $row['flag_count']);
 			}
 			confirm_box(false, $message, build_hidden_fields([
-				'id'		=> (int) $flag_id,
+				'flag_id'	=> (int) $flag_id,
 				'mode'		=> 'manage',
 				'action'	=> 'delete'])
 			);
@@ -543,14 +543,15 @@ class admin_controller
 	/* check flag
 	*
 	* a function to run flag validation on
-	* @param string	$form_key	The forum key add_flag/edit_flag
-	* @param string	$flag_image	The flag image
 	* @param string	$flag_name	The flag name
 	* @param array	$errors		The possible generated errors
+	* @param string	$form_key	The form key add_flag/edit_flag
+	* @param string	$flag_image	The flag image
+	* @param int	$flag_id	The flag being edited, 0 when adding
 	* @return array
 	* @access private
 	*/
-	private function check_flag($flag_name, $errors, $form_key = '', $flag_image = false)
+	private function check_flag($flag_name, $errors, $form_key = '', $flag_image = false, $flag_id = 0)
 	{
 		if (!check_form_key($form_key))
 		{
@@ -570,12 +571,13 @@ class admin_controller
 			}
 		}
 
-		if ($form_key == 'add_flag')
+		// No two flags may share a name, whether added or renamed
+		if (!empty($flag_name))
 		{
-			//we don't want two flags with the same name...right?
 			$sql = 'SELECT flag_name
 				FROM ' . $this->flags_table . "
-				WHERE flag_name = '" . $this->db->sql_escape($flag_name) . "'";
+				WHERE flag_name = '" . $this->db->sql_escape($flag_name) . "'
+					AND flag_id <> " . (int) $flag_id;
 			$result = $this->db->sql_query($sql);
 
 			if ($this->db->sql_fetchrow($result))
@@ -608,7 +610,7 @@ class admin_controller
 
 		$data = $this->cache->get('_user_flags');
 
-		// because some nubs try and remove all the flags via the db so don't show an error in the ACP
+		// The flags table can be empty (flags removed directly in the database); show no list then
 		if (sizeof($data))
 		{
 			foreach ($data as $key => $row)

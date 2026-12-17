@@ -2,7 +2,7 @@
 	"name": "rmcgirr83/nationalflags",
 	"type": "phpbb-extension",
 	"description": "Allows a user to be able to choose a national flag and have a top (those with the most users selecting the flag) number of flags display on the index page of a phpBB forum.  Header is link to a listing of all users of a flag.  Clicking on user count of the flag displays the users that have that flag set.  This extension requires at least phpBB version 3.3.19 and PHP 8.1. Must have version 2.0.0 of Collapsible Forum Categories to take advantage of that extension.",
-	"homepage": "https://github.com/rmcgirr83/nationalflags",
+	"homepage": "https://www.phpbbmodders.com/",
 	"version": "2.4.5-dev",
 	"time": "2026-10-23",
 	"keywords": [
@@ -17,9 +17,15 @@
 	"license": "GPL-2.0-only",
 	"authors": [
 		{
+			"name": "phpBB Modders",
+			"email": "board@phpbbmodders.com",
+			"homepage": "https://www.phpbbmodders.com/",
+			"role": "Extension Developer"
+		},
+		{
 			"name": "Rich McGirr",
-			"homepage": "https://paypal.me/RMcGirr83",
-			"role": "Developer"
+			"homepage": "https://www.phpbb.com/customise/db/author/rmcgirr83/contributions",
+			"role": "Past Developer"
 		}
 	],
 	"require": {

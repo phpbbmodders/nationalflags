@@ -1,0 +1,91 @@
+# National Flags
+
+[![Tests](https://github.com/phpbbmodders/nationalflags/actions/workflows/tests.yml/badge.svg)](https://github.com/phpbbmodders/nationalflags/actions/workflows/tests.yml)
+
+Lets members choose a national flag, shows it around the board, and lists the most chosen flags on the index.
+
+## Features
+
+- Members choose a flag in their profile and, optionally, when registering. The flag can be required.
+- The flag shows on posts, profiles, private messages, the memberlist, search results and next to user names in forum views; each place can be turned off, and the position on posts is configurable.
+- The index lists the most chosen flags. The header links to a list of every flag in use, and each flag links to the members who chose it.
+- Flag management in the ACP: add, edit and delete flags, and upload new flag images.
+- Settings under **ACP → Extensions → National Flags**.
+
+## Screenshots
+
+Index page
+
+![The most chosen flags on the index page](index_page.jpg)
+
+All flags in use
+
+![The list of every flag in use](all_flags_of_users.jpg)
+
+Members of one flag
+
+![The members who chose one flag](users_of_flag.jpg)
+
+## Requirements
+
+- phpBB 3.3.19 or later
+- PHP 8.1 or later
+
+## Installation
+
+1. Download the extension and copy it to `ext/rmcgirr83/nationalflags/`, or clone it there:
+
+   ```
+   git clone https://github.com/phpbbmodders/nationalflags.git ext/rmcgirr83/nationalflags/
+   ```
+
+2. Enable **National Flags** in **ACP → Customise → Manage extensions**.
+3. Choose the settings under **ACP → Extensions → National Flags**.
+
+## Updating
+
+1. Disable **National Flags** in **ACP → Customise → Manage extensions**.
+2. Delete the extension's files from `ext/rmcgirr83/nationalflags/`, except the `flags/` directory.
+3. Upload the new files to the same place.
+4. Enable the extension again.
+
+## Country URLs
+
+Member listings use country codes from unique flag image filenames, for example
+`/flags/US`, `/flags/CA`, and `/flags/MX`. Codes are case-insensitive; `USA` also
+opens the `US` flag unless a separate flag uses the `USA` code. Regional codes
+such as `GB-ENG` are supported. Pagination keeps the country code in the URL.
+
+Existing numeric URLs continue to work. Custom flags without a unique code
+(two or three letters, optionally followed by a hyphen and two or three letters)
+keep numeric URLs. Renaming a flag image can change its code URL; numeric links
+remain tied to the stored flag ID. Board permissions still control access.
+
+### Uploaded flag images
+
+New ACP uploads are stored with unique filenames in `store/rmcgirr83_nationalflags/` and served through phpBB. Include this directory in board backups and preserve it during extension updates. The board’s `store/` directory must be writable to upload images.
+
+Existing images in the extension’s `flags/` directory continue to work. Editing or deleting a flag never deletes these bundled or manually installed images. Managed uploads are removed only when no flag references them. Custom uploaded flags retain numeric member-list URLs.
+
+## TODO
+
+Ideas not yet built, practical and speculative alike: [`docs/TODO.md`](docs/TODO.md).
+
+## Contributing
+
+Contributions are welcome!
+
+- **Bug reports**: [Open an issue](https://github.com/phpbbmodders/nationalflags/issues).
+- **Everything else** (questions, feature requests, ideas, general discussion): [Use Discussions](https://github.com/orgs/phpbbmodders/discussions), or the [community forum](https://www.phpbbmodders.com/community/).
+- Pull requests are welcome for bug fixes or discussed features.
+
+## Acknowledgments
+
+- Original extension by Rich McGirr ([RMcGirr83](https://github.com/rmcgirr83)).
+- Code review, bug fixes, and documentation assisted by [Claude](https://www.anthropic.com/claude).
+
+## License
+
+This extension is licensed under the **GNU General Public License v2.0**.
+
+See [license.txt](license.txt) for more information.

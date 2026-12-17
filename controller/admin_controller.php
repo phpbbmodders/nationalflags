@@ -279,10 +279,11 @@ class admin_controller
 		$start = $this->request->variable('start', 0);
 		$pagination_url = $this->u_action;
 
-		$sql = 'SELECT f.*, COUNT(u.user_flag) as user_count
+		// SQL Server requires every selected column in the GROUP BY
+		$sql = 'SELECT f.flag_id, f.flag_name, f.flag_image, f.flag_default, COUNT(u.user_flag) as user_count
 			FROM ' . $this->flags_table . ' f
 				LEFT JOIN ' . USERS_TABLE . " u on f.flag_id = u.user_flag AND " . $this->db->sql_in_set('u.user_type', [USER_NORMAL, USER_FOUNDER]) . "
-			GROUP BY f.flag_id
+			GROUP BY f.flag_id, f.flag_name, f.flag_image, f.flag_default
 			ORDER BY f.flag_name ASC";
 		$result = $this->db->sql_query_limit($sql, $this->config['topics_per_page'], $start);
 

@@ -164,7 +164,7 @@ class main_controller
 			FROM ' . $this->flags_table . ' f
 			LEFT JOIN ' . USERS_TABLE . ' u on f.flag_id = u.user_flag AND ' . $this->db->sql_in_set('u.user_type', [USER_NORMAL, USER_FOUNDER]) . '
 		WHERE u.user_flag > 0
-		GROUP BY f.flag_id
+		GROUP BY f.flag_id, f.flag_name, f.flag_image
 		ORDER BY user_count DESC, f.flag_name ASC';
 		$result = $this->db->sql_query($sql);
 

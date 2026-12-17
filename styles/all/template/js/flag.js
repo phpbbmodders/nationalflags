@@ -22,12 +22,12 @@
 				var json = $.parseJSON(data);
 				if (json.error)
 				{
-					$('#flag_image').text(json.error).show();
+					$('#flag_image').addClass('error').text(json.error).show();
 				}
 				else
 				{
 					// Set the values as attributes, not HTML, so a flag name can never become markup
-					$('#flag_image').empty().append($('<img>', {
+					$('#flag_image').removeClass('error').empty().append($('<img>', {
 						'class': 'flag_image',
 						src: json.flag_image,
 						alt: json.flag_name,

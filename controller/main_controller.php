@@ -8,7 +8,7 @@
 *
 */
 
-namespace rmcgirr83\nationalflags\controller;
+namespace phpbbmodders\nationalflags\controller;
 
 use phpbb\auth\auth;
 use phpbb\config\config;
@@ -21,7 +21,7 @@ use phpbb\extension\manager;
 use phpbb\path_helper;
 use phpbb\template\template;
 use phpbb\user;
-use rmcgirr83\nationalflags\core\nationalflags;
+use phpbbmodders\nationalflags\core\nationalflags;
 use phpbb\files\factory;
 use phpbb\exception\http_exception;
 
@@ -142,7 +142,7 @@ class main_controller
 		$this->nationalflags = $nationalflags;
 		$this->files_factory = $files_factory;
 
-		$this->ext_path = $this->ext_manager->get_extension_path('rmcgirr83/nationalflags', true);
+		$this->ext_path = $this->ext_manager->get_extension_path('phpbbmodders/nationalflags', true);
 	}
 
 	/**
@@ -180,7 +180,7 @@ class main_controller
 			$this->template->assign_block_vars('flag', [
 				'FLAG' 				=> $flag_image,
 				'FLAG_USER_COUNT'	=> $user_flag_count,
-				'U_FLAG'			=> $this->helper->route('rmcgirr83_nationalflags_getflags', ['flag_id' => $this->nationalflags->flag_url_identifier($row['flag_id'])]),
+				'U_FLAG'			=> $this->helper->route('phpbbmodders_nationalflags_getflags', ['flag_id' => $this->nationalflags->flag_url_identifier($row['flag_id'])]),
 			]);
 		}
 		$this->db->sql_freeresult($result);
@@ -196,12 +196,12 @@ class main_controller
 
 		// Assign breadcrumb template vars for the flags page
 		$this->template->assign_block_vars('navlinks', [
-			'U_VIEW_FORUM'		=> $this->helper->route('rmcgirr83_nationalflags_display'),
+			'U_VIEW_FORUM'		=> $this->helper->route('phpbbmodders_nationalflags_display'),
 			'FORUM_NAME'		=> $this->language->lang('NATIONAL_FLAGS'),
 		]);
 
 		// Send all data to the template file
-		return $this->helper->render('@rmcgirr83_nationalflags\flags_list.html', $this->language->lang('NATIONAL_FLAGS'));
+		return $this->helper->render('@phpbbmodders_nationalflags\flags_list.html', $this->language->lang('NATIONAL_FLAGS'));
 	}
 
 	/**
@@ -238,7 +238,7 @@ class main_controller
 		$this->display_flag($flag_id, ($page - 1) * $this->config['posts_per_page'], $this->config['posts_per_page']);
 
 		// Send all data to the template file
-		return $this->helper->render('@rmcgirr83_nationalflags\flag_users.html', $page_title);
+		return $this->helper->render('@phpbbmodders_nationalflags\flag_users.html', $page_title);
 	}
 
 	/**
@@ -306,8 +306,8 @@ class main_controller
 
 		$this->pagination->generate_template_pagination([
 			'routes' => [
-				'rmcgirr83_nationalflags_getflags',
-				'rmcgirr83_nationalflags_getflags_page',
+				'phpbbmodders_nationalflags_getflags',
+				'phpbbmodders_nationalflags_getflags_page',
 			],
 			'params' => [
 				'flag_id' => $this->nationalflags->flag_url_identifier($flag_id),
@@ -336,13 +336,13 @@ class main_controller
 
 		// Assign breadcrumb template vars for the flags page
 		$this->template->assign_block_vars('navlinks', [
-			'U_VIEW_FORUM'		=> $this->helper->route('rmcgirr83_nationalflags_display'),
+			'U_VIEW_FORUM'		=> $this->helper->route('phpbbmodders_nationalflags_display'),
 			'FORUM_NAME'		=> $this->language->lang('NATIONAL_FLAGS'),
 		]);
 
 		// Assign breadcrumb template vars for the flags page
 		$this->template->assign_block_vars('navlinks', [
-			'U_VIEW_FORUM'		=> $this->helper->route('rmcgirr83_nationalflags_getflags', ['flag_id' => $this->nationalflags->flag_url_identifier($flag_id)]),
+			'U_VIEW_FORUM'		=> $this->helper->route('phpbbmodders_nationalflags_getflags', ['flag_id' => $this->nationalflags->flag_url_identifier($flag_id)]),
 			'FORUM_NAME'		=> $flag_name,
 		]);
 	}

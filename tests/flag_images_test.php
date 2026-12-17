@@ -5,7 +5,7 @@
  */
 require dirname(__DIR__) . '/core/flag_images.php';
 
-class flag_image_fixture extends \rmcgirr83\nationalflags\core\flag_images
+class flag_image_fixture extends \phpbbmodders\nationalflags\core\flag_images
 {
 	public function __construct($root)
 	{
@@ -30,10 +30,10 @@ class flag_image_fixture extends \rmcgirr83\nationalflags\core\flag_images
 }
 
 $root = sys_get_temp_dir() . '/nationalflags-' . bin2hex(random_bytes(8));
-mkdir($root . '/store/rmcgirr83_nationalflags', 0700, true);
+mkdir($root . '/store/phpbbmodders_nationalflags', 0700, true);
 mkdir($root . '/flags');
 $filename = str_repeat('a', 32) . '.png';
-$managed = $root . '/store/rmcgirr83_nationalflags/' . $filename;
+$managed = $root . '/store/phpbbmodders_nationalflags/' . $filename;
 file_put_contents($managed, 'fixture');
 file_put_contents($root . '/flags/us.png', 'bundled');
 file_put_contents($root . '/marker.txt', 'preserve');
@@ -81,7 +81,7 @@ finally
 			unlink($path);
 		}
 	}
-	rmdir($root . '/store/rmcgirr83_nationalflags');
+	rmdir($root . '/store/phpbbmodders_nationalflags');
 	rmdir($root . '/store');
 	rmdir($root . '/flags');
 	rmdir($root);

@@ -7,7 +7,7 @@
 
 require dirname(__DIR__) . '/core/nationalflags.php';
 
-class flag_url_fixture extends \rmcgirr83\nationalflags\core\nationalflags
+class flag_url_fixture extends \phpbbmodders\nationalflags\core\nationalflags
 {
 	private $flags;
 

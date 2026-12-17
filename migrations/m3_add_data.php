@@ -7,7 +7,7 @@
 *
 */
 
-namespace rmcgirr83\nationalflags\migrations;
+namespace phpbbmodders\nationalflags\migrations;
 
 class m3_add_data extends \phpbb\db\migration\migration
 {
@@ -18,7 +18,7 @@ class m3_add_data extends \phpbb\db\migration\migration
 
 	static public function depends_on()
 	{
-		return ['\rmcgirr83\nationalflags\migrations\m2_initial_data'];
+		return ['\phpbbmodders\nationalflags\migrations\m2_initial_data'];
 	}
 
 	public function update_data()

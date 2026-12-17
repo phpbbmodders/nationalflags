@@ -7,7 +7,7 @@
 *
 */
 
-namespace rmcgirr83\nationalflags\migrations;
+namespace phpbbmodders\nationalflags\migrations;
 
 /* Due to m13 storing a legacy non-UTF-8 name the query in this file doesn't find anything in the database so nothing is updated.
  *  Migration file m15 corrects the issue with the cedilla.
@@ -16,7 +16,7 @@ class m14_update_data extends \phpbb\db\migration\migration
 {
 	static public function depends_on()
 	{
-		return ['\rmcgirr83\nationalflags\migrations\m13_update_data'];
+		return ['\phpbbmodders\nationalflags\migrations\m13_update_data'];
 	}
 
 	public function update_data()

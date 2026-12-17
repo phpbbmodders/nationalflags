@@ -4,7 +4,7 @@
  *
  * @license http://opensource.org/licenses/gpl-license.php GNU Public License
  */
-namespace rmcgirr83\nationalflags\core;
+namespace phpbbmodders\nationalflags\core;
 
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use phpbb\exception\http_exception;
@@ -22,14 +22,14 @@ class flag_images
 		$this->root_path = $root_path;
 		$this->helper = $helper;
 		$this->filesystem = $filesystem;
-		$this->legacy_path = $manager->get_extension_path('rmcgirr83/nationalflags', true) . 'flags/';
+		$this->legacy_path = $manager->get_extension_path('phpbbmodders/nationalflags', true) . 'flags/';
 		$this->legacy_url = $path_helper->update_web_root_path($this->legacy_path);
 	}
 
 	/** Relative to the board root, as required by phpBB's filespec. */
 	public function upload_directory()
 	{
-		return 'store/rmcgirr83_nationalflags';
+		return 'store/phpbbmodders_nationalflags';
 	}
 
 	public function can_upload()
@@ -89,7 +89,7 @@ class flag_images
 		{
 			return '';
 		}
-		return $this->is_managed($image) ? $this->helper->route('rmcgirr83_nationalflags_image', ['filename' => substr($image, 7)]) : $this->legacy_url . rawurlencode($image);
+		return $this->is_managed($image) ? $this->helper->route('phpbbmodders_nationalflags_image', ['filename' => substr($image, 7)]) : $this->legacy_url . rawurlencode($image);
 	}
 
 	/** Delete only managed uploads; bundled and manually installed images survive. */

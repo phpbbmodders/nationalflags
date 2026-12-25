@@ -3,8 +3,8 @@
 	"type": "phpbb-extension",
 	"description": "Lets members choose a national flag, shows it around the board, and lists the most chosen flags on the index.",
 	"homepage": "https://www.phpbbmodders.com/",
-	"version": "2.5.0-dev",
-	"time": "2026-12-17",
+	"version": "2.5.0",
+	"time": "2026-12-24",
 	"keywords": [
 		"phpbb",
 		"extension",

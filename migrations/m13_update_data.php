@@ -11,7 +11,7 @@
 
 namespace phpbbmodders\nationalflags\migrations;
 
-// Preserve the historical non-UTF-8 value as escaped bytes; m15 repairs the stored name.
+// Released versions had a non-UTF-8 name here, which PostgreSQL rejects. This is the UTF-8 name m4 adds.
 class m13_update_data extends \phpbb\db\migration\migration
 {
 	static public function depends_on()

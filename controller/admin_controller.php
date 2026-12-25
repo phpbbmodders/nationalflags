@@ -231,7 +231,6 @@ class admin_controller
 			'FLAGS_AVATARS'		=> $this->config['flags_avatars'] ? true : false,
 			'FLAGS_NUM_DISPLAY'	=> $this->config['flags_num_display'],
 			'FLAGS_DISPLAY_INDEX'	=> $this->config['flags_display_index'] ? true : false,
-			'ALLOW_FLAGS'		=> $this->config['allow_flags'] ? true : false,
 			'FLAGS_REQUIRED'	=> $this->config['flags_required'] ? true : false,
 			'FLAGS_DISPLAY_MSG'	=> $this->config['flags_display_msg'] ? true : false,
 			'FLAGS_DISPLAY_TO_GUESTS'	=> $this->config['flags_display_to_guests'] ? true : false,
@@ -255,7 +254,6 @@ class admin_controller
 	protected function set_options()
 	{
 		$this->config->set('flags_num_display', $this->request->variable('flags_num_display', 0));
-		$this->config->set('allow_flags', $this->request->variable('allow_flags', 0));
 		$this->config->set('flags_required', $this->request->variable('flags_required', 0));
 		$this->config->set('flags_display_msg', $this->request->variable('flags_display_msg', 0));
 		$this->config->set('flags_display_index', $this->request->variable('flags_display_index', 0));
@@ -370,6 +368,7 @@ class admin_controller
 			'U_BACK'		=> $this->u_action,
 			'FLAG_NAME'		=> $flag_row['flag_name'],
 			'FLAG_IMAGE'	=> $flag_row['flag_image'],
+			'FLAG_DEFAULT'	=> $flag_row['flag_default'],
 			'ERROR_MSG'		=> (sizeof($errors)) ? implode('<br>', $errors) : '',
 			'FLAG_LIST'		=> $flag_list,
 

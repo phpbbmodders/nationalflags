@@ -13,7 +13,7 @@ namespace phpbbmodders\nationalflags\acp;
 
 class nationalflags_info
 {
-	function module()
+	public function module()
 	{
 		return [
 			'filename'	=> '\phpbbmodders\nationalflags\acp\nationalflags_module',

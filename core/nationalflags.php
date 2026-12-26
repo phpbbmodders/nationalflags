@@ -18,15 +18,11 @@ use phpbb\db\driver\driver_interface as db;
 use phpbb\language\language;
 use phpbb\template\template;
 use phpbb\user;
-use phpbb\extension\manager;
-use phpbb\path_helper;
 use phpbb\collapsiblecategories\operator\operator as cc_operator;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
 class nationalflags
 {
-	protected $ext_path;
-	protected $ext_path_web;
 	protected $images;
 
 	/** @var config $config */
@@ -57,12 +53,6 @@ class nationalflags
 	 */
 	protected $flags_table;
 
-	/** @var ext_manager $ext_manager */
-	protected $ext_manager;
-
-	/** @var path_helper $path_helper */
-	protected $path_helper;
-
 	/** @var array */
 	protected $flag_constants;
 
@@ -80,8 +70,6 @@ class nationalflags
 	 * @param template					$template			Template object
 	 * @param user						$user				User object
 	 * @param string					$flags_table		Name of the table used to store flag data
-	 * @param ext_manager				$ext_manager		Extension manager object
-	 * @param path_helper				$path_helper		Path helper object
 	 * @param array						$flag_constants		Constants used by the extension
 	 * @param cc_operator				$cc_operator
 	 */
@@ -94,8 +82,6 @@ class nationalflags
 			template $template,
 			user $user,
 			string $flags_table,
-			manager $ext_manager,
-			path_helper $path_helper,
 			array $flag_constants,
 			flag_images $images,
 			?cc_operator $cc_operator = null)
@@ -109,13 +95,8 @@ class nationalflags
 		$this->template = $template;
 		$this->user = $user;
 		$this->flags_table = $flags_table;
-		$this->ext_manager	 = $ext_manager;
-		$this->path_helper	 = $path_helper;
 		$this->flag_constants = $flag_constants;
 		$this->cc_operator = $cc_operator;
-
-		$this->ext_path = $this->ext_manager->get_extension_path('phpbbmodders/nationalflags', true);
-		$this->ext_path_web = $this->path_helper->update_web_root_path($this->ext_path);
 	}
 
 	/**
@@ -398,7 +379,8 @@ class nationalflags
 
 		$json = new JsonResponse([
 				'flag_image'     => $flag_img,
-				'flag_name'     => $flag_name,
+				// flag.js sets this as text, so entities would show up as they are
+				'flag_name'     => html_entity_decode($flag_name, ENT_QUOTES, 'UTF-8'),
 		]);
 		return $json;
 	}
@@ -588,7 +570,7 @@ class nationalflags
 	{
 		if (array_key_exists((strtoupper(str_replace(" ", "_", trim($flag_name)))), $this->language->get_lang_array()))
 		{
-			$flag_name = html_entity_decode($this->language->lang(strtoupper(str_replace(" ", "_", trim($flag_name)))));
+			$flag_name = $this->language->lang(strtoupper(str_replace(" ", "_", trim($flag_name))));
 		}
 
 		return $flag_name;

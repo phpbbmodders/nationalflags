@@ -13,11 +13,11 @@ namespace phpbbmodders\nationalflags\acp;
 
 class nationalflags_module
 {
-	public	$u_action;
+	public $u_action;
 	public $tpl_name;
 	public $page_title;
 
-	function main($id, $mode)
+	public function main($id, $mode)
 	{
 		global $phpbb_container, $language, $request, $template;
 

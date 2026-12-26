@@ -50,7 +50,7 @@ More, with captions: [all screenshots](docs/images/screenshots/README.md).
 This extension used to be installed as `rmcgirr83/nationalflags`. Your settings, flags and members' chosen flags carry over:
 
 1. Disable the old **National Flags** extension in the ACP. Do **not** delete its data.
-2. Upload this version to `ext/phpbbmodders/nationalflags/` and enable it. The old install's migration history and ACP module move to the new name automatically. Uploaded flags in `store/rmcgirr83_nationalflags/` move to `store/phpbbmodders_nationalflags/`, and any images you added by hand to the old `flags/` folder are copied to the new one.
+2. Upload this version to `ext/phpbbmodders/nationalflags/` and enable it. The old install's migration history and ACP module move to the new name automatically. Uploaded flag images move to `store/phpbbmodders_nationalflags/`, including those that older versions saved in the old extension's `flags/` folder. If an image cannot be moved, the admin log says which flag needs a new upload.
 3. Delete the `ext/rmcgirr83/nationalflags/` folder and purge the board cache.
 
 The `/flags/...` page addresses stay the same, so existing links keep working.

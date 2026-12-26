@@ -94,14 +94,21 @@ class ext extends \phpbb\extension\base
 		if ($old_state === false)
 		{
 			$this->move_old_install();
-			$this->move_old_images();
 
 			// The migrator loaded its state before this ran; reload it so the
 			// moved migration history counts as already installed.
 			$this->migrator->load_migration_state();
 		}
 
-		return parent::enable_step($old_state);
+		$state = parent::enable_step($old_state);
+
+		// Only once every migration has run: older ones find flags by image name
+		if ($state === false)
+		{
+			$this->move_old_images();
+		}
+
+		return $state;
 	}
 
 	/**
@@ -122,6 +129,7 @@ class ext extends \phpbb\extension\base
 		$result = $db->sql_query('SELECT migration_name, migration_depends_on FROM ' . $prefix . 'migrations');
 		$rows = $db->sql_fetchrowset($result);
 		$db->sql_freeresult($result);
+		$names = array_column($rows, 'migration_name');
 
 		foreach ($rows as $row)
 		{
@@ -131,6 +139,14 @@ class ext extends \phpbb\extension\base
 			$old_depends_on = is_array($old_depends_on) ? $old_depends_on : [];
 			$depends_on = array_map([$this, 'new_class_name'], $old_depends_on);
 			$name = $this->new_class_name($row['migration_name']);
+
+			// Left over from an attempt to enable the old extension again after the move
+			if ($name !== $row['migration_name'] && in_array($name, $names, true))
+			{
+				$db->sql_query('DELETE FROM ' . $prefix . "migrations
+					WHERE migration_name = '" . $db->sql_escape($row['migration_name']) . "'");
+				continue;
+			}
 
 			if ($name === $row['migration_name'] && $depends_on === $old_depends_on)
 			{
@@ -173,11 +189,13 @@ class ext extends \phpbb\extension\base
 	/**
 	 * Bring the old install's flag images along.
 	 *
-	 * Flags uploaded in the ACP live in the board's store folder under the old
-	 * name; the folder is renamed when the new one doesn't exist yet. Images an
-	 * administrator copied into the old extension's flags folder by hand are
-	 * copied to the new one, unless a file of the same name is already there
-	 * (the bundled images ship with both). Nothing in the old folders is deleted.
+	 * Flags uploaded with the last versions under the old name live in the
+	 * board's store folder; that folder is renamed when the new one doesn't
+	 * exist yet. Earlier versions saved uploads in the old extension's flags
+	 * folder. Those that don't ship with this version are copied to the store
+	 * folder, like new uploads, because an extension must not write to its own
+	 * folder. An image that can't be moved is logged and doesn't stop the
+	 * extension from being enabled. Nothing in the old flags folder is deleted.
 	 */
 	protected function move_old_images()
 	{
@@ -186,26 +204,74 @@ class ext extends \phpbb\extension\base
 
 		$old_store = $root_path . self::OLD_UPLOAD_DIR;
 		$new_store = $root_path . self::NEW_UPLOAD_DIR;
-		if (is_dir($old_store) && !is_link($old_store) && !file_exists($new_store))
-		{
-			$filesystem->rename($old_store, $new_store);
-		}
-
-		$old_flags = $root_path . 'ext/' . self::OLD_EXT_NAME . '/flags/';
-		$new_flags = $root_path . 'ext/' . self::NEW_EXT_NAME . '/flags/';
-		if (!is_dir($old_flags) || is_link(rtrim($old_flags, '/')) || !is_dir($new_flags))
+		if (is_link($new_store))
 		{
 			return;
 		}
-
-		foreach (scandir($old_flags) as $name)
+		if (is_dir($old_store) && !is_link($old_store) && !file_exists($new_store))
 		{
-			$source = $old_flags . $name;
-			if (preg_match('#^[a-zA-Z0-9][a-zA-Z0-9 _.-]*\.(?:png|gif|jpe?g)$#Di', $name)
-				&& is_file($source) && !is_link($source) && !file_exists($new_flags . $name))
+			try
 			{
-				$filesystem->copy($source, $new_flags . $name);
+				$filesystem->rename($old_store, $new_store);
 			}
+			catch (\phpbb\filesystem\exception\filesystem_exception $e)
+			{
+				// The images in use are copied one by one below
+			}
+		}
+
+		$db = $this->container->get('dbal.conn');
+		$flags_table = $this->container->getParameter('core.table_prefix') . 'flags';
+		$result = $db->sql_query('SELECT flag_id, flag_name, flag_image FROM ' . $flags_table);
+		$rows = $db->sql_fetchrowset($result);
+		$db->sql_freeresult($result);
+
+		foreach ($rows as $row)
+		{
+			$image = $row['flag_image'];
+			if (preg_match('#^upload/([a-f0-9]{32}\.(?:png|gif|jpe?g))$#D', $image, $match))
+			{
+				// Uploaded to the old store folder, which could not be renamed
+				$name = $match[1];
+				$directory = $old_store;
+				$source = $old_store . '/' . $name;
+				$moved = file_exists($new_store . '/' . $name);
+			}
+			else if (preg_match('#^[^/\\\\\x00]+\.(png|gif|jpe?g)$#Di', $image, $match))
+			{
+				// Old uploads kept the name of the uploaded file, which this
+				// version only shows when it is one of its own plain names
+				$name = bin2hex(random_bytes(16)) . '.' . strtolower($match[1]);
+				$directory = $root_path . 'ext/' . self::OLD_EXT_NAME . '/flags';
+				$source = $directory . '/' . $image;
+				$moved = preg_match('#^[a-zA-Z0-9][a-zA-Z0-9 _.-]*$#D', $image)
+					&& file_exists($root_path . 'ext/' . self::NEW_EXT_NAME . '/flags/' . $image);
+			}
+			else
+			{
+				continue;
+			}
+
+			if ($moved || is_link($directory) || is_link($source) || !is_file($source))
+			{
+				continue;
+			}
+
+			try
+			{
+				$filesystem->mkdir($new_store);
+				$filesystem->copy($source, $new_store . '/' . $name);
+			}
+			catch (\phpbb\filesystem\exception\filesystem_exception $e)
+			{
+				$user = $this->container->get('user');
+				$this->container->get('log')->add('admin', $user->data['user_id'] ?? ANONYMOUS, $user->ip ?? '', 'LOG_FLAG_IMAGE_NOT_MOVED', false, [$row['flag_name']]);
+				continue;
+			}
+
+			$db->sql_query('UPDATE ' . $flags_table . "
+				SET flag_image = '" . $db->sql_escape('upload/' . $name) . "'
+				WHERE flag_id = " . (int) $row['flag_id']);
 		}
 	}
 

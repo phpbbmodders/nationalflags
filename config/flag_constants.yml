@@ -1,5 +1,5 @@
 parameters:
-    flag_constants:
+    phpbbmodders.nationalflags.flag_constants:
         after_contact_fields: 0
         after_avatar: 1
         before_avatar: 2

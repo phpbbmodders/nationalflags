@@ -19,7 +19,7 @@ phpbbmodders_nationalflags_getflags_page:
     defaults: { _controller: phpbbmodders.nationalflags.main.controller:get_flags}
     requirements:
         flag_id: \d+|[A-Za-z]{2,3}(?:-[A-Za-z]{2,3})?
-        page: \d+
+        page: '[1-9]\d*'
 
 phpbbmodders_nationalflags_image:
     path: /flag-image/{filename}

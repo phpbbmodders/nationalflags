@@ -17,14 +17,11 @@ namespace phpbbmodders\nationalflags\event;
 use phpbb\auth\auth;
 use phpbb\config\config;
 use phpbb\controller\helper;
-use phpbb\db\driver\driver_interface as db;
 use phpbb\language\language;
 use phpbb\request\request;
 use phpbb\template\template;
 use phpbb\user;
-use phpbb\extension\manager;
 use phpbbmodders\nationalflags\core\nationalflags;
-use paybas\recenttopics\core\recenttopics;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
@@ -32,8 +29,6 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 */
 class listener implements EventSubscriberInterface
 {
-	protected $ext_path;
-
 	/** @var auth $auth */
 	protected $auth;
 
@@ -42,9 +37,6 @@ class listener implements EventSubscriberInterface
 
 	/** @var helper $helper*/
 	protected $helper;
-
-	/** @var db $db */
-	protected $db;
 
 	/** @var language $language */
 	protected $language;
@@ -58,9 +50,6 @@ class listener implements EventSubscriberInterface
 	/** @var user $user */
 	protected $user;
 
-	/** @var ext_manager $ext_manager */
-	protected $ext_manager;
-
 	/** @var string phpBB root path */
 	protected $root_path;
 
@@ -70,57 +59,43 @@ class listener implements EventSubscriberInterface
 	/* @var nationalflags $nationalflags */
 	protected $nationalflags;
 
-	/* @var recenttopics $recenttopics */
-	protected $recenttopics;
-
 	/**
 	* Constructor
 	*
 	* @param auth					$auth			Auth object
 	* @param config               	$config         Config object
 	* @param helper           		$helper         Controller helper object
-	* @param db						$db				Database object
 	* @param language				$language		Language object
 	* @param request				$request		Request object
 	* @param template          		$template       Template object
 	* @param user                   $user           User object
-	* @param ext_manager			$ext_manager	Extension manager object
 	* @param string                 $root_path		phpBB root path
 	* @param string                 $php_ext		phpEx
 	* @param nationalflags			$nationalflags	methods to be used by class
-	* @param recenttopics			$recenttopics	recent topics extension
 	* @access public
 	*/
 	public function __construct(
 			auth $auth,
 			config $config,
 			helper $helper,
-			db $db,
 			language $language,
 			request $request,
 			template $template,
 			user $user,
-			manager $ext_manager,
 			string $root_path,
 			string $php_ext,
-			nationalflags $nationalflags,
-			?recenttopics $recenttopics = null)
+			nationalflags $nationalflags)
 	{
 		$this->auth = $auth;
 		$this->config = $config;
 		$this->helper = $helper;
-		$this->db = $db;
 		$this->language = $language;
 		$this->request = $request;
 		$this->template = $template;
 		$this->user = $user;
-		$this->ext_manager	 = $ext_manager;
 		$this->root_path = $root_path;
 		$this->php_ext = $php_ext;
 		$this->nationalflags = $nationalflags;
-		$this->recenttopics = $recenttopics;
-
-		$this->ext_path = $this->ext_manager->get_extension_path('phpbbmodders/nationalflags', true);
 	}
 
 	/**
@@ -652,7 +627,7 @@ class listener implements EventSubscriberInterface
 
 	/* delete_user_after
 	* @param 	object 	The event object
-	* @return	string	A flag image
+	* @return	null
 	* @access	public
 	*/
 	public function delete_user_after($event)
@@ -661,11 +636,15 @@ class listener implements EventSubscriberInterface
 		$this->nationalflags->trash_the_cache();
 	}
 
+	/* memberlist_modify_memberrow_sql
+	* @param 	object 	The event object
+	* @return	null
+	* @access	public
+	*/
 	public function memberlist_modify_memberrow_sql($event)
 	{
-		$mode = $event['mode'];
-
-		if ($mode != 'group' && ($this->config['flags_display_index'] || $this->nationalflags->display_flags_on_forum()))
+		// top_flags() itself checks whether this visitor may see the flags
+		if ($event['mode'] != 'group')
 		{
 			$this->nationalflags->top_flags();
 		}

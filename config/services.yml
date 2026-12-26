@@ -15,15 +15,12 @@ services:
             - '@template'
             - '@user'
             - '@log'
-            - '@ext.manager'
-            - '@path_helper'
             - '%core.root_path%'
             - '%core.php_ext%'
-            - '%flag_constants%'
+            - '%phpbbmodders.nationalflags.flag_constants%'
             - '%phpbbmodders.nationalflags.table.nationalflags%'
             - '@phpbbmodders.nationalflags.nationalflags'
             - '@files.factory'
-            - '@filesystem'
             - '@language'
             - '@phpbbmodders.nationalflags.images'
 
@@ -36,8 +33,6 @@ services:
             - '@pagination'
             - '@controller.helper'
             - '@language'
-            - '@request'
-            - '@ext.manager'
             - '@path_helper'
             - '@template'
             - '@user'
@@ -45,7 +40,6 @@ services:
             - '%core.php_ext%'
             - '%phpbbmodders.nationalflags.table.nationalflags%'
             - '@phpbbmodders.nationalflags.nationalflags'
-            - '@files.factory'
 
     phpbbmodders.nationalflags.listener:
         class: phpbbmodders\nationalflags\event\listener
@@ -53,16 +47,13 @@ services:
             - '@auth'
             - '@config'
             - '@controller.helper'
-            - '@dbal.conn'
             - '@language'
             - '@request'
             - '@template'
             - '@user'
-            - '@ext.manager'
             - '%core.root_path%'
             - '%core.php_ext%'
             - '@phpbbmodders.nationalflags.nationalflags'
-            - '@?paybas.recenttopics.functions'
         tags:
             - { name: event.listener }
 
@@ -77,9 +68,7 @@ services:
             - '@template'
             - '@user'
             - '%phpbbmodders.nationalflags.table.nationalflags%'
-            - '@ext.manager'
-            - '@path_helper'
-            - '%flag_constants%'
+            - '%phpbbmodders.nationalflags.flag_constants%'
             - '@phpbbmodders.nationalflags.images'
             - '@?phpbb.collapsiblecategories.operator'
 

@@ -17,13 +17,10 @@ use phpbb\db\driver\driver_interface as db;
 use phpbb\pagination;
 use phpbb\controller\helper;
 use phpbb\language\language;
-use phpbb\request\request;
-use phpbb\extension\manager;
 use phpbb\path_helper;
 use phpbb\template\template;
 use phpbb\user;
 use phpbbmodders\nationalflags\core\nationalflags;
-use phpbb\files\factory;
 use phpbb\exception\http_exception;
 
 /**
@@ -31,8 +28,6 @@ use phpbb\exception\http_exception;
 */
 class main_controller
 {
-	protected $ext_path;
-
 	/** @var auth $auth */
 	protected $auth;
 
@@ -50,12 +45,6 @@ class main_controller
 
 	/** @var language $language */
 	protected $language;
-
-	/* @var request $request */
-	protected $request;
-
-	/** @var ext_manager $ext_manager */
-	protected $ext_manager;
 
 	/** @var path_helper $path_helper */
 	protected $path_helper;
@@ -82,9 +71,6 @@ class main_controller
 	/* @var nationalflags $nationalflags */
 	protected $nationalflags;
 
-	/** @var files_factory $files_factory */
-	protected $files_factory;
-
 	const MAX_SIZE = 30; // Max size img
 
 	/**
@@ -96,8 +82,6 @@ class main_controller
 	* @param pagination				$pagination		Pagination object
 	* @param helper           		$helper         Controller helper object
 	* @param language           	$language       Language object
-	* @param request				$request		Request object
-	* @param ext_manager			$ext_manager	Extension manager object
 	* @param path_helper			$path_helper	Path helper object
 	* @param template           	$template       Template object
 	* @param user                   $user           User object
@@ -105,7 +89,6 @@ class main_controller
 	* @param string                 $php_ext        phpEx
 	* @param string					$flags_table	Name of the table used to store flag data
 	* @param nationalflags			$nationalflags	methods to be used by class
-	* @param files_factory			$files_factory	File classes factory
 	* @access public
 	*/
 	public function __construct(
@@ -115,16 +98,13 @@ class main_controller
 			pagination $pagination,
 			helper $helper,
 			language $language,
-			request $request,
-			manager $ext_manager,
 			path_helper $path_helper,
 			template $template,
 			user $user,
 			string $root_path,
 			string $php_ext,
 			string $flags_table,
-			nationalflags $nationalflags,
-			factory $files_factory)
+			nationalflags $nationalflags)
 	{
 		$this->auth = $auth;
 		$this->config = $config;
@@ -132,8 +112,6 @@ class main_controller
 		$this->pagination = $pagination;
 		$this->helper = $helper;
 		$this->language = $language;
-		$this->request = $request;
-		$this->ext_manager	 = $ext_manager;
 		$this->path_helper	 = $path_helper;
 		$this->template = $template;
 		$this->user = $user;
@@ -141,9 +119,6 @@ class main_controller
 		$this->php_ext = $php_ext;
 		$this->flags_table = $flags_table;
 		$this->nationalflags = $nationalflags;
-		$this->files_factory = $files_factory;
-
-		$this->ext_path = $this->ext_manager->get_extension_path('phpbbmodders/nationalflags', true);
 	}
 
 	/**
@@ -229,8 +204,7 @@ class main_controller
 			throw new http_exception(404, 'FLAG_NOT_EXIST');
 		}
 
-		$flag_name = $flags[$flag_id]['flag_name'];
-		$page_title = $flag_name;
+		$page_title = $this->nationalflags->flag_name_lang_var($flags[$flag_id]['flag_name']);
 		if ($page > 1)
 		{
 			$page_title .= ' - ' . $this->language->lang('PAGE_TITLE_NUMBER', $page);
@@ -254,7 +228,7 @@ class main_controller
 	protected function display_flag($flag_id, $start, $limit)
 	{
 		// Get users that have the flag
-		$sql = 'SELECT user_regdate, user_lastvisit, username, user_colour, user_posts, user_id, user_avatar, user_avatar_height, user_avatar_type, user_avatar_width
+		$sql = 'SELECT user_regdate, username, user_colour, user_posts, user_id, user_avatar, user_avatar_height, user_avatar_type, user_avatar_width
 			FROM ' . USERS_TABLE . '
 			WHERE user_flag = ' . (int) $flag_id . '
 				AND ' . $this->db->sql_in_set('user_type', [USER_NORMAL, USER_FOUNDER]) . '
@@ -299,7 +273,6 @@ class main_controller
 
 			$this->template->assign_block_vars('user_row', [
 				'JOINED'		=> $this->user->format_date($userrow['user_regdate']),
-				'VISITED'		=> (empty($userrow['user_lastvisit'])) ? ' - ' : $this->user->format_date($userrow['user_lastvisit']),
 				'POSTS'			=> ($userrow['user_posts']) ? $userrow['user_posts'] : 0,
 				'USERNAME_FULL'		=> $username,
 				'USER_AVATAR'		=> $user_avatar,
@@ -331,7 +304,6 @@ class main_controller
 			'FLAG'			=> $flag_name,
 			'FLAG_IMAGE'	=> $flag_image,
 			'TOTAL_USERS'	=> $total_users,
-			'S_VIEWONLINE'	=> $this->auth->acl_get('u_viewonline'),
 			'S_FLAGS'		=> true,
 			'S_FLAG_USERS'	=> (!empty($users_count)) ? true : false,
 			'MESSAGE_TEXT'	=> (empty($users_count)) ? $this->language->lang('NO_USER_HAS_FLAG') : '',

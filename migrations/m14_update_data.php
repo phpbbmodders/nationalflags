@@ -11,8 +11,8 @@
 
 namespace phpbbmodders\nationalflags\migrations;
 
-/* Due to m13 storing a legacy non-UTF-8 name the query in this file doesn't find anything in the database so nothing is updated.
- *  Migration file m15 corrects the issue with the cedilla.
+/* On boards that ran the released m13, whose non-UTF-8 name matched nothing, this query finds nothing to update.
+ *  Migration file m15 renames the flag there.
  */
 class m14_update_data extends \phpbb\db\migration\migration
 {

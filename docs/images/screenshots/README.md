@@ -1,6 +1,6 @@
 # National Flags screenshots
 
-Screenshots of National Flags 2.4.5-dev on phpBB 3.3.20 with the prosilver style. The members' flags are examples. Click an image for the full size.
+Screenshots of National Flags 2.5.1 on phpBB 3.3.20 with the prosilver style. The members' flags are examples. Click an image for the full size.
 
 ## Flags on the index
 

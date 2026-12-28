@@ -14,23 +14,18 @@
 	'use strict';
 
 	$("#user_flag").change(function () {
-		var flag_id = $(this).val();
+		var flagId = $(this).val();
 		$.ajax({
-			url: AJAX_FLAG_INFO.replace(/[^\/]+$/, flag_id),
+			url: AJAX_FLAG_INFO.replace(/[^\/]+$/, flagId),
 			dataType: 'text',
-			success: function(data){
+			success: function(data) {
 				var json = $.parseJSON(data);
-				if (json.error)
-				{
+				if (json.error) {
 					$('#flag_image').addClass('error').text(json.error).show();
-				}
-				else if (!json.flag_image)
-				{
+				} else if (!json.flag_image) {
 					// No flag chosen
 					$('#flag_image').removeClass('error').empty().hide();
-				}
-				else
-				{
+				} else {
 					// Set the values as attributes, not HTML, so a flag name can never become markup
 					$('#flag_image').removeClass('error').empty().append($('<img>', {
 						'class': 'flag_image',

@@ -365,6 +365,14 @@ class nationalflags
 					'error' => $this->language->lang('MUST_CHOOSE_FLAG'),
 				]);
 			}
+			else if (!$flag_id)
+			{
+				// No flag chosen, which is fine: there is just nothing to preview
+				return new JsonResponse([
+					'flag_image'	=> '',
+					'flag_name'		=> '',
+				]);
+			}
 			else
 			{
 				return new JsonResponse([

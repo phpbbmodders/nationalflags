@@ -112,6 +112,32 @@ class ext extends \phpbb\extension\base
 	}
 
 	/**
+	 * Delete the uploaded flag images along with the extension's data.
+	 *
+	 * @param mixed $old_state State returned by previous call of this method
+	 * @return bool|string
+	 */
+	public function purge_step($old_state)
+	{
+		$state = parent::purge_step($old_state);
+
+		// Only once the flags themselves are gone
+		if ($state === false)
+		{
+			try
+			{
+				$this->container->get('filesystem')->remove($this->container->getParameter('core.root_path') . self::NEW_UPLOAD_DIR);
+			}
+			catch (\phpbb\filesystem\exception\filesystem_exception $e)
+			{
+				// The folder can be deleted by hand
+			}
+		}
+
+		return $state;
+	}
+
+	/**
 	 * Rewrite everything the database stores under the old name.
 	 *
 	 * Rows are filtered in PHP rather than with LIKE, because namespace

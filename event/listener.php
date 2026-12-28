@@ -644,7 +644,7 @@ class listener implements EventSubscriberInterface
 	public function memberlist_modify_memberrow_sql($event)
 	{
 		// top_flags() itself checks whether this visitor may see the flags
-		if ($event['mode'] != 'group')
+		if ($event['mode'] != 'group' && $this->config['flags_memberlist'])
 		{
 			$this->nationalflags->top_flags();
 		}

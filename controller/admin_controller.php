@@ -34,6 +34,9 @@ class admin_controller
 	/**
 	* define our constants
 	**/
+	/** Size of the flag_name column */
+	const MAX_NAME_LENGTH = 255;
+
 	const MAX_WIDTH = 32;
 	const MAX_HEIGHT = 24;
 
@@ -306,7 +309,7 @@ class admin_controller
 		$errors = [];
 
 		$flag_row = [
-			'flag_name'			=> ucfirst($this->request->variable('flag_name', '', true)),
+			'flag_name'			=> utf8_encode_ucr(ucfirst($this->request->variable('flag_name', '', true))),
 			'flag_image'		=> (!$this->can_upload_flag()) ? $this->request->variable('flag_image', '') : '',
 			'flag_default'		=> $this->request->variable('flag_default', 0),
 		];
@@ -381,7 +384,7 @@ class admin_controller
 		$errors = [];
 
 		$flag_row = [
-			'flag_name'			=> ucfirst($this->request->variable('flag_name', '', true)),
+			'flag_name'			=> utf8_encode_ucr(ucfirst($this->request->variable('flag_name', '', true))),
 			'flag_image'		=> (!$this->can_upload_flag()) ? $this->request->variable('flag_image', $row['flag_image']) : '',
 			'flag_default'		=> $this->request->variable('flag_default', 0),
 		];
@@ -532,6 +535,10 @@ class admin_controller
 		if (empty($flag_name))
 		{
 			$errors[] = $this->language->lang('FLAG_ERROR_NO_FLAG_NAME');
+		}
+		else if (utf8_strlen($flag_name) > self::MAX_NAME_LENGTH)
+		{
+			$errors[] = $this->language->lang('FLAG_ERROR_NAME_TOO_LONG');
 		}
 
 		if (!$this->can_upload_flag())

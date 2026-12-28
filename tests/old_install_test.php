@@ -15,6 +15,12 @@ namespace phpbb\extension
 	class base
 	{
 		public $container;
+		public $purge_state = false;
+
+		public function purge_step($old_state)
+		{
+			return $this->purge_state;
+		}
 	}
 }
 
@@ -107,6 +113,13 @@ namespace
 		{
 			$this->check($this->fail || $this->fail_rename);
 			rename($source, $target);
+		}
+
+		public function remove($path)
+		{
+			$this->check($this->fail);
+			array_map('unlink', glob($path . '/*'));
+			!is_dir($path) || rmdir($path);
 		}
 
 		private function check($fail)
@@ -236,6 +249,17 @@ namespace
 			$check(is_file($root . 'store/phpbbmodders_nationalflags/' . $managed), 'An upload in the old store folder is moved');
 			$check($ext->container->get('dbal.conn')->flags[1]['flag_image'] === 'upload/' . $managed, 'It keeps its name');
 		}
+
+		// Deleting the data removes the uploads, but only after the last step
+		$uploads = $root . 'store/phpbbmodders_nationalflags';
+		$ext->purge_state = true;
+		$check($ext->purge_step(false) === true && is_dir($uploads), 'The uploads stay until the data is deleted');
+		$ext->purge_state = false;
+		$ext->container->get('filesystem')->fail = true;
+		$check($ext->purge_step(false) === false && is_dir($uploads), 'Uploads that cannot be deleted do not stop the purge');
+		$ext->container->get('filesystem')->fail = false;
+		$check($ext->purge_step(false) === false && !is_dir($uploads), 'The uploads are deleted with the data');
+		$check($ext->purge_step(false) === false, 'Having no uploads is fine');
 
 		// Migration history: renamed, and a leftover old row is dropped instead of duplicated
 		$ext = $board([]);

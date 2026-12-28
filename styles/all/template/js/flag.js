@@ -24,6 +24,11 @@
 				{
 					$('#flag_image').addClass('error').text(json.error).show();
 				}
+				else if (!json.flag_image)
+				{
+					// No flag chosen
+					$('#flag_image').removeClass('error').empty().hide();
+				}
 				else
 				{
 					// Set the values as attributes, not HTML, so a flag name can never become markup

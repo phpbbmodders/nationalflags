@@ -92,6 +92,7 @@ $lang = array_merge($lang, [
 	],
 	'MSG_FLAG_EDITED'					=> 'Flag has been edited.',
 	'MSG_FLAG_ADDED'					=> 'New flag has been added.',
+	'FLAG_ERROR_NAME_TOO_LONG'			=> 'The flag name is too long. Special characters take up more room than others.',
 	'FLAG_ERROR_NO_FLAG_NAME'			=> 'No flag name defined, this is a required field.',
 	'FLAG_ERROR_NO_FLAG_IMG'			=> 'No flag image defined, this is a required field.',
 	'FLAG_ERROR_NOT_EXIST'				=> 'The selected flag does not exist.',

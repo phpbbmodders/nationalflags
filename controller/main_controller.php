@@ -204,13 +204,16 @@ class main_controller
 			throw new http_exception(404, 'FLAG_NOT_EXIST');
 		}
 
+		// A page number can be too large for an integer
+		$limit = (int) $this->config['posts_per_page'];
+		$start = $this->display_flag($flag_id, (int) min(($page - 1) * $limit, PHP_INT_MAX >> 1), $limit);
+
 		$page_title = $this->nationalflags->flag_name_lang_var($flags[$flag_id]['flag_name']);
+		$page = $this->pagination->get_on_page($limit, $start);
 		if ($page > 1)
 		{
 			$page_title .= ' - ' . $this->language->lang('PAGE_TITLE_NUMBER', $page);
 		}
-
-		$this->display_flag($flag_id, ($page - 1) * $this->config['posts_per_page'], $this->config['posts_per_page']);
 
 		// Send all data to the template file
 		return $this->helper->render('@phpbbmodders_nationalflags\flag_users.html', $page_title);
@@ -220,13 +223,24 @@ class main_controller
 	 * Display flag
 	 *
 	 * @param $flag_id		int		the id of the flag
-	 * @param $start		int		page number we start at
+	 * @param $start		int		the first user to display
 	 * @param $limit		int		limit to display for pagination
-	 * @return null
+	 * @return int			the first user displayed, on the last page when $start is past the end
 	 * @access public
 	 */
 	protected function display_flag($flag_id, $start, $limit)
 	{
+		// for counting of total flag users
+		$sql = 'SELECT COUNT(user_id) AS total_users
+			FROM ' . USERS_TABLE . '
+			WHERE user_flag = ' . (int) $flag_id . '
+				AND ' . $this->db->sql_in_set('user_type', [USER_NORMAL, USER_FOUNDER]);
+		$result = $this->db->sql_query($sql);
+		$total_users = (int) $this->db->sql_fetchfield('total_users');
+		$this->db->sql_freeresult($result);
+
+		$start = (int) $this->pagination->validate_start($start, $limit, $total_users);
+
 		// Get users that have the flag
 		$sql = 'SELECT user_regdate, username, user_colour, user_posts, user_id, user_avatar, user_avatar_height, user_avatar_type, user_avatar_width
 			FROM ' . USERS_TABLE . '
@@ -235,15 +249,6 @@ class main_controller
 			ORDER BY username_clean';
 		$result = $this->db->sql_query_limit($sql, $limit, $start);
 		$rows = $this->db->sql_fetchrowset($result);
-		$this->db->sql_freeresult($result);
-
-		// for counting of total flag users
-		$sql = 'SELECT COUNT(user_id) AS total_users
-			FROM ' . USERS_TABLE . '
-			WHERE user_flag = ' . (int) $flag_id . '
-				AND ' . $this->db->sql_in_set('user_type', [USER_NORMAL, USER_FOUNDER]);
-		$result = $this->db->sql_query($sql);
-		$total_users = (int) $this->db->sql_fetchfield('total_users');
 		$this->db->sql_freeresult($result);
 
 		foreach ($rows as $userrow)
@@ -320,6 +325,8 @@ class main_controller
 			'U_VIEW_FORUM'		=> $this->helper->route('phpbbmodders_nationalflags_getflags', ['flag_id' => $this->nationalflags->flag_url_identifier($flag_id)]),
 			'FORUM_NAME'		=> $flag_name,
 		]);
+
+		return $start;
 	}
 
 	/* Generate and resize avatar

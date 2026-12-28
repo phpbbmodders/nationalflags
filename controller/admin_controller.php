@@ -235,7 +235,11 @@ class admin_controller
 		$this->config->set('flags_display_msg', $this->request->variable('flags_display_msg', 0));
 		$this->config->set('flags_display_index', $this->request->variable('flags_display_index', 0));
 		$this->config->set('flags_display_to_guests', $this->request->variable('flags_display_to_guests', 0));
-		$this->config->set('flag_position', $this->request->variable('flag_position', 0));
+		$flag_position = $this->request->variable('flag_position', 0);
+		if (in_array($flag_position, $this->flag_constants, true))
+		{
+			$this->config->set('flag_position', $flag_position);
+		}
 		$this->config->set('flags_viewforum', $this->request->variable('flags_viewforum', 0));
 		$this->config->set('flags_forumrow', $this->request->variable('flags_forumrow', 0));
 		$this->config->set('flags_search', $this->request->variable('flags_search', 0));
@@ -532,7 +536,7 @@ class admin_controller
 			$errors[] = $this->language->lang('FORM_INVALID');
 		}
 
-		if (empty($flag_name))
+		if ($flag_name === '')
 		{
 			$errors[] = $this->language->lang('FLAG_ERROR_NO_FLAG_NAME');
 		}
@@ -550,7 +554,7 @@ class admin_controller
 		}
 
 		// No two flags may share a name, whether added or renamed
-		if (!empty($flag_name))
+		if ($flag_name !== '')
 		{
 			$sql = 'SELECT flag_name
 				FROM ' . $this->flags_table . "

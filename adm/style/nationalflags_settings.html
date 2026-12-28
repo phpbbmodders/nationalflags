@@ -15,7 +15,7 @@
 			<label><input type="radio" class="radio" name="flags_display_index" value="0" {% if not FLAGS_DISPLAY_INDEX %}checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
 		</dl>
 		<dl>
-			<dt><label for="flags_num_display">{{ lang('FLAGS_NUM_DISPLAY') }}</label><br>{{ lang('FLAGS_NUM_DISPLAY_EXPLAIN') }}</dt>
+			<dt><label for="flags_num_display">{{ lang('FLAGS_NUM_DISPLAY') }}{{ lang('COLON') }}</label><br>{{ lang('FLAGS_NUM_DISPLAY_EXPLAIN') }}</dt>
 			<dd><input type="number" id="flags_num_display" name="flags_num_display" min="1" max="100" value="{{ FLAGS_NUM_DISPLAY }}" /></dd>
 		</dl>
 		<dl>

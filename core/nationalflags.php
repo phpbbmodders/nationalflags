@@ -102,7 +102,7 @@ class nationalflags
 	/**
 	 * Get user flag
 	 *
-	 * @return string flag
+	 * @return string|false Flag image, or the flag's name when the image file is missing; false without a flag
 	 */
 
 	public function get_user_flag($flag_id = false, $size = 0)
@@ -112,8 +112,15 @@ class nationalflags
 		if ($flag_id && isset($flags[$flag_id]))
 		{
 			$flag_name = $this->flag_name_lang_var($flags[$flag_id]['flag_name']);
+			$flag_image = $this->images->url($flags[$flag_id]['flag_image']);
+			if (!$flag_image)
+			{
+				// The image file is gone, show the name in its place
+				return $flag_name;
+			}
+
 			$size = (!empty($size)) ? 'style="height:' . $size . 'px; width:auto;"' : '';
-			$flag = '<img class="flag_image" src="' . $this->images->url($flags[$flag_id]['flag_image']) . '" ' . $size . ' alt="' . $flag_name . '" title="' . $flag_name . '" />';
+			$flag = '<img class="flag_image" src="' . $flag_image . '" ' . $size . ' alt="' . $flag_name . '" title="' . $flag_name . '" />';
 
 			return $flag;
 		}
@@ -576,11 +583,10 @@ class nationalflags
 	 */
 	public function flag_name_lang_var($flag_name = '')
 	{
-		if (array_key_exists((strtoupper(str_replace(" ", "_", trim($flag_name)))), $this->language->get_lang_array()))
-		{
-			$flag_name = $this->language->lang(strtoupper(str_replace(" ", "_", trim($flag_name))));
-		}
+		$lang = $this->language->get_lang_array();
+		$key = strtoupper(str_replace(' ', '_', trim($flag_name)));
 
-		return $flag_name;
+		// Entries with plural forms, such as FLAGS, need a number and can't be a flag name
+		return (isset($lang[$key]) && is_string($lang[$key])) ? $lang[$key] : $flag_name;
 	}
 }

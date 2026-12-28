@@ -7,7 +7,7 @@ Lets members choose a national flag, shows it around the board, and lists the mo
 ## Features
 
 - Members choose a flag in their profile and, optionally, when registering. The flag can be required.
-- The flag shows on posts, profiles, private messages, the memberlist, search results and next to user names in forum views; each place can be turned off, and the position on posts is configurable.
+- The flag shows on posts, profiles, private messages, the memberlist, search results and next to user names in forum views. It can be turned off for posts, forum views, the memberlist and search results, and the position on posts, profiles and private messages is configurable.
 - The index lists the most chosen flags. The header links to a list of every flag in use, and each flag links to the members who chose it.
 - Flag management in the ACP: add, edit and delete flags, and upload new flag images.
 - Settings under **ACP → Extensions → National Flags**.

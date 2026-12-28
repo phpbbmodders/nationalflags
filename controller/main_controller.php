@@ -71,6 +71,9 @@ class main_controller
 	/* @var nationalflags $nationalflags */
 	protected $nationalflags;
 
+	/** @var \phpbb\avatar\helper|null $avatar_helper Only exists since phpBB 4.0 */
+	protected $avatar_helper;
+
 	const MAX_SIZE = 30; // Max size img
 
 	/**
@@ -89,6 +92,7 @@ class main_controller
 	* @param string                 $php_ext        phpEx
 	* @param string					$flags_table	Name of the table used to store flag data
 	* @param nationalflags			$nationalflags	methods to be used by class
+	* @param \phpbb\avatar\helper	$avatar_helper	Avatar helper object, null before phpBB 4.0
 	* @access public
 	*/
 	public function __construct(
@@ -104,7 +108,8 @@ class main_controller
 			string $root_path,
 			string $php_ext,
 			string $flags_table,
-			nationalflags $nationalflags)
+			nationalflags $nationalflags,
+			?\phpbb\avatar\helper $avatar_helper = null)
 	{
 		$this->auth = $auth;
 		$this->config = $config;
@@ -119,6 +124,7 @@ class main_controller
 		$this->php_ext = $php_ext;
 		$this->flags_table = $flags_table;
 		$this->nationalflags = $nationalflags;
+		$this->avatar_helper = $avatar_helper;
 	}
 
 	/**
@@ -260,19 +266,12 @@ class main_controller
 			$user_avatar = '';
 			if ($this->config['flags_avatars'])
 			{
-				$user_avatar = ($this->user->optionget('viewavatars')) ? phpbb_get_user_avatar($this->avatar_img_resize($userrow)) : '';
+				$user_avatar = ($this->user->optionget('viewavatars')) ? $this->get_avatar($this->avatar_img_resize($userrow)) : '';
 
 				if (empty($user_avatar))
 				{
 					$no_avatar = "{$this->path_helper->get_web_root_path()}styles/" . rawurlencode($this->user->style['style_path']) . '/theme/images/no_avatar.gif';
-					$avatar = [
-						'user_avatar' => $no_avatar,
-						'user_avatar_type' => AVATAR_REMOTE,
-						'user_avatar_width' => self::MAX_SIZE,
-						'user_avatar_height' => self::MAX_SIZE,
-					];
-
-					$user_avatar = '<img class="avatar" src="' . $avatar['user_avatar'] . '" width="' . $avatar['user_avatar_width'] . '" height="' . $avatar['user_avatar_height'] . '" alt="' . $this->language->lang('USER_AVATAR') . '" />';
+					$user_avatar = '<img class="avatar" src="' . $no_avatar . '" width="' . self::MAX_SIZE . '" height="' . self::MAX_SIZE . '" alt="' . $this->language->lang('USER_AVATAR') . '" />';
 				}
 			}
 
@@ -329,6 +328,23 @@ class main_controller
 		return $start;
 	}
 
+	/**
+	 * Get the HTML of a user's avatar
+	 *
+	 * @param array $user_row	Row from the users table
+	 * @return string			Avatar HTML, empty without an avatar
+	 */
+	private function get_avatar($user_row)
+	{
+		// phpBB 4.0 replaced phpbb_get_user_avatar() with the avatar helper
+		if ($this->avatar_helper !== null)
+		{
+			return $this->avatar_helper->get_user_avatar($user_row)['html'] ?? '';
+		}
+
+		return phpbb_get_user_avatar($user_row);
+	}
+
 	/* Generate and resize avatar
 	* from last post avatar extension
 	*/
@@ -341,7 +357,7 @@ class main_controller
 				$avatar_width = ($avatar['user_avatar_width'] > self::MAX_SIZE) ? self::MAX_SIZE : $avatar['user_avatar_width'];
 				if ($avatar_width == self::MAX_SIZE)
 				{
-					$avatar['user_avatar_height'] = round(self::MAX_SIZE/$avatar['user_avatar_width']*$avatar['user_avatar_height']);
+					$avatar['user_avatar_height'] = (int) round(self::MAX_SIZE/$avatar['user_avatar_width']*$avatar['user_avatar_height']);
 				}
 				$avatar['user_avatar_width'] = $avatar_width;
 			}
@@ -350,7 +366,7 @@ class main_controller
 				$avatar_height = ($avatar['user_avatar_height'] > self::MAX_SIZE) ? self::MAX_SIZE : $avatar['user_avatar_height'];
 				if ($avatar_height == self::MAX_SIZE)
 				{
-					$avatar['user_avatar_width'] = round(self::MAX_SIZE/$avatar['user_avatar_height']*$avatar['user_avatar_width']);
+					$avatar['user_avatar_width'] = (int) round(self::MAX_SIZE/$avatar['user_avatar_height']*$avatar['user_avatar_width']);
 				}
 				$avatar['user_avatar_height'] = $avatar_height;
 			}

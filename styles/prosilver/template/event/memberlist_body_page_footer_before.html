@@ -1,3 +1,3 @@
-{% if S_FLAGS %}
+{% if S_FLAGS and not S_IN_SEARCH_POPUP %}
 	{% INCLUDE '@phpbbmodders_nationalflags/index_flags.html' %}
 {% endif %}

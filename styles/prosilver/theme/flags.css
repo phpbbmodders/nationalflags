@@ -28,6 +28,13 @@ ul.flags li.flagslist {
 	margin-top: -6px;
 }
 
+/* The label is above the flag here, not next to it */
+@media (max-width: 700px) {
+	.memberlist_flags {
+		margin-top: 0;
+	}
+}
+
 .flag_image {
 	font-size: 12px;
 	/*height: 32px;*/
@@ -36,6 +43,10 @@ ul.flags li.flagslist {
 
 .avatarflag {
 	margin-left: 8px;
+}
+
+.nameflag {
+	margin: 0 3px;
 }
 
 ul.topiclist dt.flag_inner {

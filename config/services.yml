@@ -40,6 +40,7 @@ services:
             - '%core.php_ext%'
             - '%phpbbmodders.nationalflags.table.nationalflags%'
             - '@phpbbmodders.nationalflags.nationalflags'
+            - '@?avatar.helper'
 
     phpbbmodders.nationalflags.listener:
         class: phpbbmodders\nationalflags\event\listener

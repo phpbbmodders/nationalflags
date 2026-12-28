@@ -52,7 +52,7 @@ $lang = array_merge($lang, [
 	'NO_USER_HAS_FLAG'	=> 'No user has this flag',
 	'FLAG_NOT_EXIST'	=> 'Flag doesn’t exist',
 // uncomment and translate the following line for languages for the flags other than what is in the ACP
-// if a flag name in the ACP has a space, you must use _  in it's place below (hint: see "AMERICAN_SAMOA")
+// if a flag name in the ACP has a space, you must use _  in its place below (hint: see "AMERICAN_SAMOA")
 // see above for Unicode characters to use
 	'AFGHANISTAN' => 'Afghanistan',
 	'ALBANIA' => 'Albania',
@@ -98,7 +98,7 @@ $lang = array_merge($lang, [
 	'CHAD' => 'Chad',
 	'CHILE' => 'Chile',
 	'CHINA' => 'China',
-	'COLUMBIA' => 'Colombia',
+	'COLOMBIA' => 'Colombia',
 	'COMOROS' => 'Comoros',
 	'CONGO' => 'Congo',
 	'CONGO_DEMOCRATIC_REPUBLIC' => 'Congo Democratic Republic',
@@ -196,7 +196,7 @@ $lang = array_merge($lang, [
 	'MOROCCO' => 'Morocco',
 	'MOZAMBIQUE' => 'Mozambique',
 	'MYANMAR' => 'Myanmar',
-	'NAMBIA' => 'Nambia',
+	'NAMIBIA' => 'Namibia',
 	'NAURU' => 'Nauru',
 	'NEPAL' => 'Nepal',
 	'NETHERLAND_ANTILLES' => 'Netherland Antilles',

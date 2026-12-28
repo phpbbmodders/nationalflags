@@ -7,7 +7,7 @@ Lets members choose a national flag, shows it around the board, and lists the mo
 ## Features
 
 - Members choose a flag in their profile and, optionally, when registering. The flag can be required.
-- The flag shows on posts, profiles, private messages, the memberlist, search results and next to user names in forum views; each place can be turned off, and the position on posts is configurable.
+- The flag shows on posts, profiles, private messages, the memberlist, search results and next to user names in forum views. It can be turned off for posts, forum views, the memberlist and search results, and the position on posts, profiles and private messages is configurable.
 - The index lists the most chosen flags. The header links to a list of every flag in use, and each flag links to the members who chose it.
 - Flag management in the ACP: add, edit and delete flags, and upload new flag images.
 - Settings under **ACP → Extensions → National Flags**.
@@ -50,7 +50,7 @@ More, with captions: [all screenshots](docs/images/screenshots/README.md).
 This extension used to be installed as `rmcgirr83/nationalflags`. Your settings, flags and members' chosen flags carry over:
 
 1. Disable the old **National Flags** extension in the ACP. Do **not** delete its data.
-2. Upload this version to `ext/phpbbmodders/nationalflags/` and enable it. The old install's migration history and ACP module move to the new name automatically. Uploaded flags in `store/rmcgirr83_nationalflags/` move to `store/phpbbmodders_nationalflags/`, and any images you added by hand to the old `flags/` folder are copied to the new one.
+2. Upload this version to `ext/phpbbmodders/nationalflags/` and enable it. The old install's migration history and ACP module move to the new name automatically. Uploaded flag images move to `store/phpbbmodders_nationalflags/`, including those that older versions saved in the old extension's `flags/` folder. If an image cannot be moved, the admin log says which flag needs a new upload.
 3. Delete the `ext/rmcgirr83/nationalflags/` folder and purge the board cache.
 
 The `/flags/...` page addresses stay the same, so existing links keep working.

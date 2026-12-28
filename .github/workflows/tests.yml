@@ -75,3 +75,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: php tests/flag_urls_test.php
       - run: php tests/flag_images_test.php
+      - run: php tests/old_install_test.php

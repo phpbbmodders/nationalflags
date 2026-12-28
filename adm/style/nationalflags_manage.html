@@ -91,7 +91,7 @@
 				<td>{{ flags.FLAG_NAME }}</td>
 				<td>{% if flags.FLAG_DEFAULT %}{{ lang('YES') }}{% else %}{{ lang('NO') }}{% endif %}</td>
 				<td>{{ flags.USER_COUNT }}</td>
-				<td style="text-align: center;"><a href="{{ flags.U_FLAG }}"><img src="{{ flags.FLAG_IMG }}" alt="{{ flags.FLAG_NAME }}" title="{{ flags.FLAG_NAME }}" /></a></td>
+				<td style="text-align: center;"><a href="{{ flags.U_FLAG }}">{% if flags.FLAG_IMG %}<img src="{{ flags.FLAG_IMG }}" alt="{{ flags.FLAG_NAME }}" title="{{ flags.FLAG_NAME }}" />{% else %}{{ flags.FLAG_NAME }}{% endif %}</a></td>
 				<td style="text-align: center; white-space: nowrap;">
 					&nbsp;<a href="{{ flags.U_EDIT }}">{{ ICON_EDIT }}</a> <a href="{{ flags.U_DELETE }}">{{ ICON_DELETE }}</a>
 				</td>

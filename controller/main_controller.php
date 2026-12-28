@@ -17,13 +17,10 @@ use phpbb\db\driver\driver_interface as db;
 use phpbb\pagination;
 use phpbb\controller\helper;
 use phpbb\language\language;
-use phpbb\request\request;
-use phpbb\extension\manager;
 use phpbb\path_helper;
 use phpbb\template\template;
 use phpbb\user;
 use phpbbmodders\nationalflags\core\nationalflags;
-use phpbb\files\factory;
 use phpbb\exception\http_exception;
 
 /**
@@ -31,8 +28,6 @@ use phpbb\exception\http_exception;
 */
 class main_controller
 {
-	protected $ext_path;
-
 	/** @var auth $auth */
 	protected $auth;
 
@@ -50,12 +45,6 @@ class main_controller
 
 	/** @var language $language */
 	protected $language;
-
-	/* @var request $request */
-	protected $request;
-
-	/** @var ext_manager $ext_manager */
-	protected $ext_manager;
 
 	/** @var path_helper $path_helper */
 	protected $path_helper;
@@ -82,8 +71,8 @@ class main_controller
 	/* @var nationalflags $nationalflags */
 	protected $nationalflags;
 
-	/** @var files_factory $files_factory */
-	protected $files_factory;
+	/** @var \phpbb\avatar\helper|null $avatar_helper Only exists since phpBB 4.0 */
+	protected $avatar_helper;
 
 	const MAX_SIZE = 30; // Max size img
 
@@ -96,8 +85,6 @@ class main_controller
 	* @param pagination				$pagination		Pagination object
 	* @param helper           		$helper         Controller helper object
 	* @param language           	$language       Language object
-	* @param request				$request		Request object
-	* @param ext_manager			$ext_manager	Extension manager object
 	* @param path_helper			$path_helper	Path helper object
 	* @param template           	$template       Template object
 	* @param user                   $user           User object
@@ -105,7 +92,7 @@ class main_controller
 	* @param string                 $php_ext        phpEx
 	* @param string					$flags_table	Name of the table used to store flag data
 	* @param nationalflags			$nationalflags	methods to be used by class
-	* @param files_factory			$files_factory	File classes factory
+	* @param \phpbb\avatar\helper	$avatar_helper	Avatar helper object, null before phpBB 4.0
 	* @access public
 	*/
 	public function __construct(
@@ -115,8 +102,6 @@ class main_controller
 			pagination $pagination,
 			helper $helper,
 			language $language,
-			request $request,
-			manager $ext_manager,
 			path_helper $path_helper,
 			template $template,
 			user $user,
@@ -124,7 +109,7 @@ class main_controller
 			string $php_ext,
 			string $flags_table,
 			nationalflags $nationalflags,
-			factory $files_factory)
+			?\phpbb\avatar\helper $avatar_helper = null)
 	{
 		$this->auth = $auth;
 		$this->config = $config;
@@ -132,8 +117,6 @@ class main_controller
 		$this->pagination = $pagination;
 		$this->helper = $helper;
 		$this->language = $language;
-		$this->request = $request;
-		$this->ext_manager	 = $ext_manager;
 		$this->path_helper	 = $path_helper;
 		$this->template = $template;
 		$this->user = $user;
@@ -141,9 +124,7 @@ class main_controller
 		$this->php_ext = $php_ext;
 		$this->flags_table = $flags_table;
 		$this->nationalflags = $nationalflags;
-		$this->files_factory = $files_factory;
-
-		$this->ext_path = $this->ext_manager->get_extension_path('phpbbmodders/nationalflags', true);
+		$this->avatar_helper = $avatar_helper;
 	}
 
 	/**
@@ -229,14 +210,16 @@ class main_controller
 			throw new http_exception(404, 'FLAG_NOT_EXIST');
 		}
 
-		$flag_name = $flags[$flag_id]['flag_name'];
-		$page_title = $flag_name;
+		// A page number can be too large for an integer
+		$limit = (int) $this->config['posts_per_page'];
+		$start = $this->display_flag($flag_id, (int) min(($page - 1) * $limit, PHP_INT_MAX >> 1), $limit);
+
+		$page_title = $this->nationalflags->flag_name_lang_var($flags[$flag_id]['flag_name']);
+		$page = $this->pagination->get_on_page($limit, $start);
 		if ($page > 1)
 		{
 			$page_title .= ' - ' . $this->language->lang('PAGE_TITLE_NUMBER', $page);
 		}
-
-		$this->display_flag($flag_id, ($page - 1) * $this->config['posts_per_page'], $this->config['posts_per_page']);
 
 		// Send all data to the template file
 		return $this->helper->render('@phpbbmodders_nationalflags\flag_users.html', $page_title);
@@ -246,23 +229,13 @@ class main_controller
 	 * Display flag
 	 *
 	 * @param $flag_id		int		the id of the flag
-	 * @param $start		int		page number we start at
+	 * @param $start		int		the first user to display
 	 * @param $limit		int		limit to display for pagination
-	 * @return null
+	 * @return int			the first user displayed, on the last page when $start is past the end
 	 * @access public
 	 */
 	protected function display_flag($flag_id, $start, $limit)
 	{
-		// Get users that have the flag
-		$sql = 'SELECT user_regdate, user_lastvisit, username, user_colour, user_posts, user_id, user_avatar, user_avatar_height, user_avatar_type, user_avatar_width
-			FROM ' . USERS_TABLE . '
-			WHERE user_flag = ' . (int) $flag_id . '
-				AND ' . $this->db->sql_in_set('user_type', [USER_NORMAL, USER_FOUNDER]) . '
-			ORDER BY username_clean';
-		$result = $this->db->sql_query_limit($sql, $limit, $start);
-		$rows = $this->db->sql_fetchrowset($result);
-		$this->db->sql_freeresult($result);
-
 		// for counting of total flag users
 		$sql = 'SELECT COUNT(user_id) AS total_users
 			FROM ' . USERS_TABLE . '
@@ -270,6 +243,18 @@ class main_controller
 				AND ' . $this->db->sql_in_set('user_type', [USER_NORMAL, USER_FOUNDER]);
 		$result = $this->db->sql_query($sql);
 		$total_users = (int) $this->db->sql_fetchfield('total_users');
+		$this->db->sql_freeresult($result);
+
+		$start = (int) $this->pagination->validate_start($start, $limit, $total_users);
+
+		// Get users that have the flag
+		$sql = 'SELECT user_regdate, username, user_colour, user_posts, user_id, user_avatar, user_avatar_height, user_avatar_type, user_avatar_width
+			FROM ' . USERS_TABLE . '
+			WHERE user_flag = ' . (int) $flag_id . '
+				AND ' . $this->db->sql_in_set('user_type', [USER_NORMAL, USER_FOUNDER]) . '
+			ORDER BY username_clean';
+		$result = $this->db->sql_query_limit($sql, $limit, $start);
+		$rows = $this->db->sql_fetchrowset($result);
 		$this->db->sql_freeresult($result);
 
 		foreach ($rows as $userrow)
@@ -281,25 +266,17 @@ class main_controller
 			$user_avatar = '';
 			if ($this->config['flags_avatars'])
 			{
-				$user_avatar = ($this->user->optionget('viewavatars')) ? phpbb_get_user_avatar($this->avatar_img_resize($userrow)) : '';
+				$user_avatar = ($this->user->optionget('viewavatars')) ? $this->get_avatar($this->avatar_img_resize($userrow)) : '';
 
 				if (empty($user_avatar))
 				{
 					$no_avatar = "{$this->path_helper->get_web_root_path()}styles/" . rawurlencode($this->user->style['style_path']) . '/theme/images/no_avatar.gif';
-					$avatar = [
-						'user_avatar' => $no_avatar,
-						'user_avatar_type' => AVATAR_REMOTE,
-						'user_avatar_width' => self::MAX_SIZE,
-						'user_avatar_height' => self::MAX_SIZE,
-					];
-
-					$user_avatar = '<img class="avatar" src="' . $avatar['user_avatar'] . '" width="' . $avatar['user_avatar_width'] . '" height="' . $avatar['user_avatar_height'] . '" alt="' . $this->language->lang('USER_AVATAR') . '" />';
+					$user_avatar = '<img class="avatar" src="' . $no_avatar . '" width="' . self::MAX_SIZE . '" height="' . self::MAX_SIZE . '" alt="' . $this->language->lang('USER_AVATAR') . '" />';
 				}
 			}
 
 			$this->template->assign_block_vars('user_row', [
 				'JOINED'		=> $this->user->format_date($userrow['user_regdate']),
-				'VISITED'		=> (empty($userrow['user_lastvisit'])) ? ' - ' : $this->user->format_date($userrow['user_lastvisit']),
 				'POSTS'			=> ($userrow['user_posts']) ? $userrow['user_posts'] : 0,
 				'USERNAME_FULL'		=> $username,
 				'USER_AVATAR'		=> $user_avatar,
@@ -331,7 +308,6 @@ class main_controller
 			'FLAG'			=> $flag_name,
 			'FLAG_IMAGE'	=> $flag_image,
 			'TOTAL_USERS'	=> $total_users,
-			'S_VIEWONLINE'	=> $this->auth->acl_get('u_viewonline'),
 			'S_FLAGS'		=> true,
 			'S_FLAG_USERS'	=> (!empty($users_count)) ? true : false,
 			'MESSAGE_TEXT'	=> (empty($users_count)) ? $this->language->lang('NO_USER_HAS_FLAG') : '',
@@ -348,6 +324,25 @@ class main_controller
 			'U_VIEW_FORUM'		=> $this->helper->route('phpbbmodders_nationalflags_getflags', ['flag_id' => $this->nationalflags->flag_url_identifier($flag_id)]),
 			'FORUM_NAME'		=> $flag_name,
 		]);
+
+		return $start;
+	}
+
+	/**
+	 * Get the HTML of a user's avatar
+	 *
+	 * @param array $user_row	Row from the users table
+	 * @return string			Avatar HTML, empty without an avatar
+	 */
+	private function get_avatar($user_row)
+	{
+		// phpBB 4.0 replaced phpbb_get_user_avatar() with the avatar helper
+		if ($this->avatar_helper !== null)
+		{
+			return $this->avatar_helper->get_user_avatar($user_row)['html'] ?? '';
+		}
+
+		return phpbb_get_user_avatar($user_row);
 	}
 
 	/* Generate and resize avatar
@@ -362,7 +357,7 @@ class main_controller
 				$avatar_width = ($avatar['user_avatar_width'] > self::MAX_SIZE) ? self::MAX_SIZE : $avatar['user_avatar_width'];
 				if ($avatar_width == self::MAX_SIZE)
 				{
-					$avatar['user_avatar_height'] = round(self::MAX_SIZE/$avatar['user_avatar_width']*$avatar['user_avatar_height']);
+					$avatar['user_avatar_height'] = (int) round(self::MAX_SIZE/$avatar['user_avatar_width']*$avatar['user_avatar_height']);
 				}
 				$avatar['user_avatar_width'] = $avatar_width;
 			}
@@ -371,7 +366,7 @@ class main_controller
 				$avatar_height = ($avatar['user_avatar_height'] > self::MAX_SIZE) ? self::MAX_SIZE : $avatar['user_avatar_height'];
 				if ($avatar_height == self::MAX_SIZE)
 				{
-					$avatar['user_avatar_width'] = round(self::MAX_SIZE/$avatar['user_avatar_height']*$avatar['user_avatar_width']);
+					$avatar['user_avatar_width'] = (int) round(self::MAX_SIZE/$avatar['user_avatar_height']*$avatar['user_avatar_width']);
 				}
 				$avatar['user_avatar_height'] = $avatar_height;
 			}

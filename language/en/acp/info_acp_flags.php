@@ -41,5 +41,6 @@ $lang = array_merge($lang, [
 	'LOG_FLAGS_DELETED'					=> '<strong>Deleted flag</strong><br>» %1$s',
 	'LOG_FLAG_EDIT'						=> '<strong>Updated flag</strong><br>» %1$s',
 	'LOG_FLAG_ADD'						=> '<strong>Added new flag</strong><br>» %1$s',
+	'LOG_FLAG_IMAGE_NOT_MOVED'			=> '<strong>Flag image could not be moved to the store folder; upload it again</strong><br>» %1$s',
 	'LOG_FLAG_CONFIG_SAVED'				=> '<strong>National flags settings changed</strong>',
 ]);

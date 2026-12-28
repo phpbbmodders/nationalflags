@@ -18,15 +18,11 @@ use phpbb\db\driver\driver_interface as db;
 use phpbb\language\language;
 use phpbb\template\template;
 use phpbb\user;
-use phpbb\extension\manager;
-use phpbb\path_helper;
 use phpbb\collapsiblecategories\operator\operator as cc_operator;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
 class nationalflags
 {
-	protected $ext_path;
-	protected $ext_path_web;
 	protected $images;
 
 	/** @var config $config */
@@ -57,12 +53,6 @@ class nationalflags
 	 */
 	protected $flags_table;
 
-	/** @var ext_manager $ext_manager */
-	protected $ext_manager;
-
-	/** @var path_helper $path_helper */
-	protected $path_helper;
-
 	/** @var array */
 	protected $flag_constants;
 
@@ -80,8 +70,6 @@ class nationalflags
 	 * @param template					$template			Template object
 	 * @param user						$user				User object
 	 * @param string					$flags_table		Name of the table used to store flag data
-	 * @param ext_manager				$ext_manager		Extension manager object
-	 * @param path_helper				$path_helper		Path helper object
 	 * @param array						$flag_constants		Constants used by the extension
 	 * @param cc_operator				$cc_operator
 	 */
@@ -94,8 +82,6 @@ class nationalflags
 			template $template,
 			user $user,
 			string $flags_table,
-			manager $ext_manager,
-			path_helper $path_helper,
 			array $flag_constants,
 			flag_images $images,
 			?cc_operator $cc_operator = null)
@@ -109,19 +95,14 @@ class nationalflags
 		$this->template = $template;
 		$this->user = $user;
 		$this->flags_table = $flags_table;
-		$this->ext_manager	 = $ext_manager;
-		$this->path_helper	 = $path_helper;
 		$this->flag_constants = $flag_constants;
 		$this->cc_operator = $cc_operator;
-
-		$this->ext_path = $this->ext_manager->get_extension_path('phpbbmodders/nationalflags', true);
-		$this->ext_path_web = $this->path_helper->update_web_root_path($this->ext_path);
 	}
 
 	/**
 	 * Get user flag
 	 *
-	 * @return string flag
+	 * @return string|false Flag image, or the flag's name when the image file is missing; false without a flag
 	 */
 
 	public function get_user_flag($flag_id = false, $size = 0)
@@ -131,8 +112,15 @@ class nationalflags
 		if ($flag_id && isset($flags[$flag_id]))
 		{
 			$flag_name = $this->flag_name_lang_var($flags[$flag_id]['flag_name']);
+			$flag_image = $this->images->url($flags[$flag_id]['flag_image']);
+			if (!$flag_image)
+			{
+				// The image file is gone, show the name in its place
+				return $flag_name;
+			}
+
 			$size = (!empty($size)) ? 'style="height:' . $size . 'px; width:auto;"' : '';
-			$flag = '<img class="flag_image" src="' . $this->images->url($flags[$flag_id]['flag_image']) . '" ' . $size . ' alt="' . $flag_name . '" title="' . $flag_name . '" />';
+			$flag = '<img class="flag_image" src="' . $flag_image . '" ' . $size . ' alt="' . $flag_name . '" title="' . $flag_name . '" />';
 
 			return $flag;
 		}
@@ -384,6 +372,14 @@ class nationalflags
 					'error' => $this->language->lang('MUST_CHOOSE_FLAG'),
 				]);
 			}
+			else if (!$flag_id)
+			{
+				// No flag chosen, which is fine: there is just nothing to preview
+				return new JsonResponse([
+					'flag_image'	=> '',
+					'flag_name'		=> '',
+				]);
+			}
 			else
 			{
 				return new JsonResponse([
@@ -398,7 +394,8 @@ class nationalflags
 
 		$json = new JsonResponse([
 				'flag_image'     => $flag_img,
-				'flag_name'     => $flag_name,
+				// flag.js sets this as text, so entities would show up as they are
+				'flag_name'     => html_entity_decode($flag_name, ENT_QUOTES, 'UTF-8'),
 		]);
 		return $json;
 	}
@@ -586,11 +583,10 @@ class nationalflags
 	 */
 	public function flag_name_lang_var($flag_name = '')
 	{
-		if (array_key_exists((strtoupper(str_replace(" ", "_", trim($flag_name)))), $this->language->get_lang_array()))
-		{
-			$flag_name = html_entity_decode($this->language->lang(strtoupper(str_replace(" ", "_", trim($flag_name)))));
-		}
+		$lang = $this->language->get_lang_array();
+		$key = strtoupper(str_replace(' ', '_', trim($flag_name)));
 
-		return $flag_name;
+		// Entries with plural forms, such as FLAGS, need a number and can't be a flag name
+		return (isset($lang[$key]) && is_string($lang[$key])) ? $lang[$key] : $flag_name;
 	}
 }

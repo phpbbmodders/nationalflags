@@ -20,11 +20,8 @@ use phpbb\request\request;
 use phpbb\template\template;
 use phpbb\user;
 use phpbb\log\log;
-use phpbb\extension\manager;
-use phpbb\path_helper;
 use phpbbmodders\nationalflags\core\nationalflags;
 use phpbb\files\factory;
-use phpbb\filesystem\filesystem;
 use phpbb\language\language;
 
 /**
@@ -32,13 +29,14 @@ use phpbb\language\language;
 */
 class admin_controller
 {
-	protected $ext_path;
-	protected $ext_path_web;
 	protected $images;
 
 	/**
 	* define our constants
 	**/
+	/** Size of the flag_name column */
+	const MAX_NAME_LENGTH = 255;
+
 	const MAX_WIDTH = 32;
 	const MAX_HEIGHT = 24;
 
@@ -69,12 +67,6 @@ class admin_controller
 	/** @var log $log */
 	protected $log;
 
-	/** @var ext_manager $ext_manager */
-	protected $ext_manager;
-
-	/** @var path_helper $path_helper */
-	protected $path_helper;
-
 	/** @var string phpBB root path */
 	protected $root_path;
 
@@ -97,9 +89,6 @@ class admin_controller
 	/** @var files_factory $files_factory */
 	protected $files_factory;
 
-	/** @var  filesystem $filesystem */
-	protected $filesystem;
-
 	/** @var language $language */
 	protected $language;
 
@@ -118,15 +107,12 @@ class admin_controller
 	* @param template					$template			Template object
 	* @param user						$user				User object
 	* @param log						$log				Log object
-	* @param ext_manager				$ext_manager		Extension manager object
-	* @param path_helper				$path_helper		Path helper object
 	* @param string                    	$root_path      	phpBB root path
 	* @param string                    	$php_ext        	phpEx
 	* @param array						$flag_constants		Constants for the extension
 	* @param string						$flags_table		Name of the table used to store flag data
 	* @param nationalflags				$nationalflags		methods for the extension
 	* @param files_factory				$files_factory		File classes factory
-	* @param filesystem					$filesystem			Filesystem classes filesystem
 	* @param language					$language			Language object
 	* @return \phpbbmodders\nationalflags\controller\admin_controller
 	* @access public
@@ -141,15 +127,12 @@ class admin_controller
 			template $template,
 			user $user,
 			log $log,
-			manager $ext_manager,
-			path_helper $path_helper,
 			string $root_path,
 			string $php_ext,
 			array $flag_constants,
 			string $flags_table,
 			nationalflags $nationalflags,
 			factory $files_factory,
-			filesystem $filesystem,
 			language $language,
 			\phpbbmodders\nationalflags\core\flag_images $images)
 	{
@@ -163,19 +146,13 @@ class admin_controller
 		$this->template = $template;
 		$this->user = $user;
 		$this->log = $log;
-		$this->ext_manager	 = $ext_manager;
-		$this->path_helper	 = $path_helper;
 		$this->root_path = $root_path;
 		$this->php_ext = $php_ext;
 		$this->flag_constants = $flag_constants;
 		$this->flags_table = $flags_table;
 		$this->nationalflags = $nationalflags;
 		$this->files_factory = $files_factory;
-		$this->filesystem = $filesystem;
 		$this->language = $language;
-
-		$this->ext_path = $this->ext_manager->get_extension_path('phpbbmodders/nationalflags', true);
-		$this->ext_path_web = $this->path_helper->update_web_root_path($this->ext_path);
 	}
 
 	/**
@@ -195,7 +172,7 @@ class admin_controller
 			// Test if the submitted form is valid
 			if (!check_form_key('nationalflags_settings'))
 			{
-				trigger_error($this->language->lang('FORM_INVALID') . adm_back_link($this->u_action));
+				trigger_error($this->language->lang('FORM_INVALID') . adm_back_link($this->u_action), E_USER_WARNING);
 			}
 
 			if (!function_exists('validate_data'))
@@ -258,7 +235,11 @@ class admin_controller
 		$this->config->set('flags_display_msg', $this->request->variable('flags_display_msg', 0));
 		$this->config->set('flags_display_index', $this->request->variable('flags_display_index', 0));
 		$this->config->set('flags_display_to_guests', $this->request->variable('flags_display_to_guests', 0));
-		$this->config->set('flag_position', $this->request->variable('flag_position', 0));
+		$flag_position = $this->request->variable('flag_position', 0);
+		if (in_array($flag_position, $this->flag_constants, true))
+		{
+			$this->config->set('flag_position', $flag_position);
+		}
 		$this->config->set('flags_viewforum', $this->request->variable('flags_viewforum', 0));
 		$this->config->set('flags_forumrow', $this->request->variable('flags_forumrow', 0));
 		$this->config->set('flags_search', $this->request->variable('flags_search', 0));
@@ -274,8 +255,14 @@ class admin_controller
 	 */
 	public function display_flags()
 	{
-		$start = $this->request->variable('start', 0);
 		$pagination_url = $this->u_action;
+
+		// Total number of flags, for pagination
+		$result = $this->db->sql_query('SELECT COUNT(flag_id) AS total_count FROM ' . $this->flags_table);
+		$total_count = (int) $this->db->sql_fetchfield('total_count');
+		$this->db->sql_freeresult($result);
+
+		$start = $this->pagination->validate_start($this->request->variable('start', 0), $this->config['topics_per_page'], $total_count);
 
 		// SQL Server requires every selected column in the GROUP BY
 		$sql = 'SELECT f.flag_id, f.flag_name, f.flag_image, f.flag_default, COUNT(u.user_flag) as user_count
@@ -284,11 +271,6 @@ class admin_controller
 			GROUP BY f.flag_id, f.flag_name, f.flag_image, f.flag_default
 			ORDER BY f.flag_name ASC";
 		$result = $this->db->sql_query_limit($sql, $this->config['topics_per_page'], $start);
-
-		// Total number of flags, for pagination
-		$count_result = $this->db->sql_query('SELECT COUNT(flag_id) AS total_count FROM ' . $this->flags_table);
-		$total_count = (int) $this->db->sql_fetchfield('total_count');
-		$this->db->sql_freeresult($count_result);
 
 		while ($row = $this->db->sql_fetchrow($result))
 		{
@@ -308,12 +290,12 @@ class admin_controller
 		}
 		$this->db->sql_freeresult($result);
 
-		$start = $this->pagination->validate_start($start, $this->config['topics_per_page'], $total_count);
 		$this->pagination->generate_template_pagination($pagination_url, 'pagination', 'start', $total_count, $this->config['topics_per_page'], $start);
 
 		$this->template->assign_vars([
 			'TOTAL_FLAGS'	=> $total_count,
 			'S_FLAGS'	=> true,
+			'U_ACTION'	=> $this->u_action,
 		]);
 	}
 
@@ -331,7 +313,7 @@ class admin_controller
 		$errors = [];
 
 		$flag_row = [
-			'flag_name'			=> ucfirst($this->request->variable('flag_name', '', true)),
+			'flag_name'			=> utf8_encode_ucr(ucfirst($this->request->variable('flag_name', '', true))),
 			'flag_image'		=> (!$this->can_upload_flag()) ? $this->request->variable('flag_image', '') : '',
 			'flag_default'		=> $this->request->variable('flag_default', 0),
 		];
@@ -359,18 +341,17 @@ class admin_controller
 				$this->log_message('LOG_FLAG_ADD', $flag_row['flag_name'], 'MSG_FLAG_ADDED');
 			}
 		}
-		$flag_list =  $this->list_flag_names();
-		$flag_count = sizeof(explode(",", $flag_list));
+		$flag_list = $this->list_flag_names();
 		$this->template->assign_vars([
 			'L_TITLE'		=> $this->language->lang('FLAG_ADD'),
-			'L_IMAGES_ON_SERVER'	=> $this->language->lang('IMAGES_ON_SERVER', $flag_count),
+			'L_IMAGES_ON_SERVER'	=> $this->language->lang('IMAGES_ON_SERVER', sizeof($flag_list)),
 			'U_ACTION'		=> $this->u_action . '&amp;action=add',
 			'U_BACK'		=> $this->u_action,
 			'FLAG_NAME'		=> $flag_row['flag_name'],
 			'FLAG_IMAGE'	=> $flag_row['flag_image'],
 			'FLAG_DEFAULT'	=> $flag_row['flag_default'],
 			'ERROR_MSG'		=> (sizeof($errors)) ? implode('<br>', $errors) : '',
-			'FLAG_LIST'		=> $flag_list,
+			'FLAG_LIST'		=> implode($this->language->lang('COMMA_SEPARATOR'), $flag_list),
 
 			'S_ADD_FLAG'	=> true,
 			'S_ERROR'		=> (sizeof($errors)) ? true : false,
@@ -407,7 +388,7 @@ class admin_controller
 		$errors = [];
 
 		$flag_row = [
-			'flag_name'			=> ucfirst($this->request->variable('flag_name', '', true)),
+			'flag_name'			=> utf8_encode_ucr(ucfirst($this->request->variable('flag_name', '', true))),
 			'flag_image'		=> (!$this->can_upload_flag()) ? $this->request->variable('flag_image', $row['flag_image']) : '',
 			'flag_default'		=> $this->request->variable('flag_default', 0),
 		];
@@ -446,11 +427,10 @@ class admin_controller
 		}
 
 		$found_flag = $this->images->url($row['flag_image']);
-		$flag_list =  $this->list_flag_names();
-		$flag_count = sizeof(explode(",", $flag_list));
+		$flag_list = $this->list_flag_names();
 		$this->template->assign_vars([
 			'L_TITLE'		=> $this->language->lang('FLAG_EDIT'),
-			'L_IMAGES_ON_SERVER'	=> $this->language->lang('IMAGES_ON_SERVER', $flag_count),
+			'L_IMAGES_ON_SERVER'	=> $this->language->lang('IMAGES_ON_SERVER', sizeof($flag_list)),
 			'U_ACTION'		=> $this->u_action . "&amp;flag_id=$flag_id&amp;action=edit",
 			'U_BACK'		=> $this->u_action . '&amp;mode=manage',
 			'ERROR_MSG'		=> (sizeof($errors)) ? implode('<br>', $errors) : '',
@@ -461,7 +441,7 @@ class admin_controller
 			'FLAG_ID'		=> $row['flag_id'],
 			'FLAG_DEFAULT'	=> $this->request->is_set_post('submit') ? $flag_row['flag_default'] : $row['flag_default'],
 			'FOUND_FLAG'	=> (!empty($found_flag)) ? $found_flag : '',
-			'FLAG_LIST'		=> $flag_list,
+			'FLAG_LIST'		=> implode($this->language->lang('COMMA_SEPARATOR'), $flag_list),
 
 			'S_ADD_FLAG'	=> true,
 			'S_UPLOAD_FLAG'	=> $this->can_upload_flag(),
@@ -492,8 +472,7 @@ class admin_controller
 
 			if (!$flag_row)
 			{
-				trigger_error($this->language->lang('FLAG_ERROR_NOT_EXIST'), E_USER_WARNING);
-				return;
+				trigger_error($this->language->lang('FLAG_ERROR_NOT_EXIST') . adm_back_link($this->u_action), E_USER_WARNING);
 			}
 
 			$this->db->sql_transaction('begin');
@@ -557,9 +536,13 @@ class admin_controller
 			$errors[] = $this->language->lang('FORM_INVALID');
 		}
 
-		if (empty($flag_name))
+		if ($flag_name === '')
 		{
 			$errors[] = $this->language->lang('FLAG_ERROR_NO_FLAG_NAME');
+		}
+		else if (utf8_strlen($flag_name) > self::MAX_NAME_LENGTH)
+		{
+			$errors[] = $this->language->lang('FLAG_ERROR_NAME_TOO_LONG');
 		}
 
 		if (!$this->can_upload_flag())
@@ -571,7 +554,7 @@ class admin_controller
 		}
 
 		// No two flags may share a name, whether added or renamed
-		if (!empty($flag_name))
+		if ($flag_name !== '')
 		{
 			$sql = 'SELECT flag_name
 				FROM ' . $this->flags_table . "
@@ -600,28 +583,19 @@ class admin_controller
 	}
 
 	/**
-	* List current flag names
+	* List the image names of the current flags
+	*
+	* @return array Image names in natural order, empty when there are no flags
 	*/
 	protected function list_flag_names()
 	{
 		// ensure cache for the flags is built
 		$this->nationalflags->cache_flags();
 
-		$data = $this->cache->get('_user_flags');
+		$images = array_column($this->nationalflags->get_flag_cache(), 'flag_image');
+		natsort($images);
 
-		// The flags table can be empty (flags removed directly in the database); show no list then
-		if (sizeof($data))
-		{
-			foreach ($data as $key => $row)
-			{
-				$flag[$key] = $row['flag_image'];
-			}
-			array_multisort($flag, SORT_NATURAL, $data);
-
-			return implode($this->language->lang('COMMA_SEPARATOR'), $flag);
-		}
-
-		return false;
+		return $images;
 	}
 
 	/**

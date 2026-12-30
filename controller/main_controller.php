@@ -201,6 +201,12 @@ class main_controller
 			throw new http_exception(401, 'NOT_AUTHORISED');
 		}
 
+		// Members who may not see the member list
+		if ($this->user->data['is_registered'] && !$this->auth->acl_gets('u_viewprofile', 'a_user', 'a_useradd', 'a_userdel'))
+		{
+			throw new http_exception(403, 'NOT_AUTHORISED');
+		}
+
 		$flag_id = $this->nationalflags->resolve_flag_id($flag_id);
 		$flags = $this->nationalflags->get_flag_cache();
 

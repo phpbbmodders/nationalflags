@@ -84,6 +84,21 @@ class ext extends \phpbb\extension\base
 	}
 
 	/**
+	 * Sort the migrations by name. The m2_schema migration needs the column that m1_initial_schema
+	 * adds, but does not depend on it and the server lists files in any order.
+	 *
+	 * @return array
+	 */
+	protected function get_migration_file_list()
+	{
+		$migrations = parent::get_migration_file_list();
+		sort($migrations);
+		$this->migrator->set_migrations($migrations);
+
+		return $migrations;
+	}
+
+	/**
 	 * Move an old install's data and flag images to the new name, then enable as usual.
 	 *
 	 * @param mixed $old_state State returned by previous call of this method
@@ -278,7 +293,7 @@ class ext extends \phpbb\extension\base
 				continue;
 			}
 
-			if ($moved || is_link($directory) || is_link($source) || !is_file($source))
+			if ($moved || is_link($directory) || is_link($source))
 			{
 				continue;
 			}
